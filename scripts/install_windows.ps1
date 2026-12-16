@@ -9039,17 +9039,6 @@ function Unregister-AutoRepatch {
 function Install-WindowsLanguagePack {
     $label = Get-LanguageLabel $LanguageCode
 
-    # 单实例互斥锁：防止多个安装进程并发写入 Claude 资源
-    $mutex = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
-    try {
-        if (-not $mutex.WaitOne(0)) {
-            Write-Host "  [错误] 另一个安装进程正在运行，请等待其完成后再试。" -ForegroundColor Red
-            return
-        }
-    } catch [System.Threading.AbandonedMutexException] {
-        # 上一个进程异常退出，锁已释放，继续执行
-    }
-
     Write-Host "=== Claude Desktop Windows $label 补丁 ===" -ForegroundColor Cyan
 
     $patchTarget = $null
@@ -9228,8 +9217,6 @@ function Install-WindowsLanguagePack {
         if ($null -ne $patchTarget) {
             Close-FrontendPatchTarget $patchTarget
         }
-        $mutex.ReleaseMutex()
-        $mutex.Dispose()
     }
 }
 
@@ -9362,6 +9349,7 @@ function Invoke-PreInstallCleanup {
 }
 
 $LanguageCode = $Language
+$installerMutex = $null
 
 try {
     # 交互选择也必须放在 try 里（issue #199）：选择阶段抛异常（例如检测不到
@@ -9372,6 +9360,22 @@ try {
         $Action = $interactiveSelection.Action
         $Language = $interactiveSelection.Language
         $LanguageCode = $Language
+    }
+
+    # One installer at a time, so that two runs never restore and patch Claude's files at once. The lock covers the
+    # whole action, the cleanup before an install included, as the auto-repatch task can start during a manual run.
+    if ($Action -in @("install", "uninstall", "apply-config")) {
+        $installerMutex = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
+        try {
+            if (-not $installerMutex.WaitOne(0)) {
+                $installerMutex.Dispose()
+                $installerMutex = $null
+                # Exit with 1 rather than 0, so that a caller such as the auto-repatch task sees that nothing was done.
+                throw "另一个安装进程正在运行，请等待其完成后再试。"
+            }
+        } catch [System.Threading.AbandonedMutexException] {
+            # 上一个进程异常退出，锁已释放，继续执行
+        }
     }
 
     switch ($Action) {
@@ -9423,4 +9427,10 @@ catch {
         [void](Read-Host "安装未完成，按 Enter 退出")
     }
     exit 1
+}
+finally {
+    if ($installerMutex) {
+        $installerMutex.ReleaseMutex()
+        $installerMutex.Dispose()
+    }
 }
