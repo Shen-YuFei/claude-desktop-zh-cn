@@ -3194,11 +3194,17 @@ function Add-NicknamePatch {
 }
 
 # resident-clawd: the Clawd that sits on the prompt box of a new session stays on it once the conversation starts and
-# shows what the session does, with Desktop's own Clawd animations used as Desktop uses them: it types on its laptop
-# while Claude works (the loop of the install card), walks like a crab while the session starts or reconnects (the
-# preview's set-up placeholder), and rests while Claude waits on an approval. Its play stays: a click replays it, a drag
-# throws it, left alone it dozes off. The composer drew it only while the session had no id yet; it now draws it
-# whenever the start layout is on, its wrapper passing the state on to it.
+# acts out what the session does with Desktop's own pixel Clawd: the sheets and moves of the game Desktop shows when it
+# is offline, read from app.asar, laid out like the prompt box's Lottie Clawd and drawn by the scene player of its naps.
+# Claude starting a turn makes it hop; while Claude works it goes round typing on its laptop, thinking, typing at a desk
+# and looking around; it points at an approval, waves at a question and lights a bulb over a plan; it crab-walks while
+# the session starts, runs while it reconnects, turns round while it stops, facepalms and reels over an error, and
+# sulks after a turn you stopped. A finished turn gets a dance that grows with the turn, up to the game's own finale,
+# and now and then an idle Clawd does one of the game's flourishes. Moves change only where one ends and a state shows
+# for two seconds at least, so it never flickers; a flourish or a finale gives way at once to what the session does
+# next, and a turn ends only a second after the work stops. Its play stays: a click replays the move, a drag throws it,
+# left alone it dozes off. The composer drew it only while the session had no id yet; it now draws it whenever the start layout is
+# on, its wrapper passing the state on to it.
 function Add-ResidentClawdPatch {
     param(
         [string]$AsarPath,
@@ -3213,11 +3219,40 @@ function Add-ResidentClawdPatch {
         if (@($all | ForEach-Object { $_.Value } | Select-Object -Unique).Count -eq 1) { return $all[0] }
     }
 
-    $crabUse = Find-FrontendEntry $AsarPath $Scan 'listeningLoop:!0,hardEdges:!0' ([regex]('animationUrl:(' + $id + '),listeningLoop:!0,hardEdges:!0'))
-    $crab = if ($crabUse.Count -eq 1) { & $pick $crabUse[0].Text ('(?<![\w$.])' + [regex]::Escape($crabUse[0].Match.Groups[1].Value) + '="(/assets/v1/[^"]+\.json)"') }
+    # the game's sprite sheets and moves, object literals of strings and numbers only, from the app.asar beside this one
+    $appAsar = Join-Path (Split-Path -Parent $AsarPath) "app.asar"
+    $parsed = Read-AsarHeaderFromFile $appAsar
+    $sheet = '[A-Za-z]\w*:\{cat:"\w+",w:\d+,h:\d+,fps:\d+,palette:\["#[0-9a-f]{6}"(?:,"#[0-9a-f]{6}")*\],base:"[0-9a-z.]*",deltas:(?:"[0-9a-z.,(]*"\.split\("[.(]"\)|\[(?:"[0-9a-z.,]*"(?:,"[0-9a-z.,]*")*)?\]),a0:\[\d+,\d+,\d+,\d+\],standMatch:\d\}'
+    $move = '\w+:\{sp:"\w+",start:\d+,(?:loop:\[\d+,\d+\]|end:\d+),fps:\d+(?:,oneShot:!0)?\}'
+    $sheets = @()
+    $moves = @()
+    foreach ($entryPath in (Get-AsarEntryPaths $parsed["Header"])) {
+        if (-not ($entryPath.StartsWith('.vite/renderer/', [StringComparison]::Ordinal) -and $entryPath.EndsWith('.js', [StringComparison]::Ordinal))) { continue }
+        $game = [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $appAsar $parsed $entryPath -NoEnumerate))
+        if (-not $game.Contains('standMatch:')) { continue }
+        $sheets += @([regex]::Matches($game, '=(\{(?:' + $sheet + ',)*' + $sheet + '\})[;,]'))
+        $moves += @([regex]::Matches($game, '=(\{(?:' + $move + ',)*' + $move + '\})[;,]'))
+    }
+    if ($sheets.Count -ne 1 -or $moves.Count -ne 1) {
+        Write-Warning "resident-clawd：app.asar 里离线小游戏的精灵表或动作表命中 $($sheets.Count)/$($moves.Count) 次，已跳过。"
+        return
+    }
+    $sheetText, $moveText = $sheets[0].Groups[1].Value, $moves[0].Groups[1].Value
+    # every move the runtime below plays, and the sheet of its dizzy frames
+    $played = 'laptop', 'laptopOut', 'desktop', 'desktopOut', 'thinking', 'lookAround', 'startHop', 'point', 'wave', 'lightbulb', 'turning', 'crabRun', 'run', 'facepalm', 'disappointed', 'excitedPick', 'danceOnce', 'breakOnce', 'confettiCine', 'sparkCine', 'danceCine', 'breakCine', 'sway', 'meditate', 'hula', 'walk'
+    $missing = @($played | Where-Object {
+        $sp = [regex]::Matches($moveText, '[{,]' + $_ + ':\{sp:"(\w+)"')
+        $sp.Count -ne 1 -or -not [regex]::IsMatch($sheetText, '[{,]' + $sp[0].Groups[1].Value + ':\{cat:')
+    })
+    if (-not [regex]::IsMatch($sheetText, '[{,]Dizzy:\{cat:')) { $missing += 'Dizzy' }
+    if ($missing.Count -gt 0) {
+        Write-Warning "resident-clawd：离线小游戏里缺少动作 $($missing -join '、')，已跳过。"
+        return
+    }
+
     $wrapper = Find-FrontendEntry $AsarPath $Scan '"data-quiet-clawd":""' ([regex]('function (' + $id + ')\(\)\{var \$=' + $id + '\(1\);return ' + $id + '\(\$,0,0\)\|\|\(\$\[0\]=(' + $id + ')\("div",\{"data-quiet-clawd":"",className:"contents",children:\2\((' + $id + '),\{(className:"[^"]*")\}\)\}\)\)\}'))
-    if (-not $crab -or $wrapper.Count -ne 1) {
-        Write-Warning "resident-clawd：横走动画或 Clawd 外包组件的锚点不符，已跳过。"
+    if ($wrapper.Count -ne 1) {
+        Write-Warning "resident-clawd：Clawd 外包组件的锚点命中 $($wrapper.Count) 次，已跳过。"
         return
     }
     $w = $wrapper[0].Match
@@ -3225,43 +3260,246 @@ function Add-ResidentClawdPatch {
     $text = $wrapper[0].Text
     $text = $text.Substring(0, $w.Index) + 'function ' + $clawd + '(e){return ' + $jsx + '("div",{"data-quiet-clawd":"",className:"contents",children:' + $jsx + '(' + $w.Groups[3].Value + ',{' + $w.Groups[4].Value + ',state:e.state})})}' + $text.Substring($w.Index + $w.Length)
 
-    # where the composer mounts it, and the composer's own names (read from its body, which starts with its props):
-    # the start layout and the phase, the approval waited on, the reconnect, and whether Claude works
+    # where the composer mounts it, and the composer's own names (read from its body, which starts with its props): the
+    # start layout and the phase, the approval waited on and its tool, the reconnects, the stop, the work and the error
     $shown = [regex]::Matches($text, '(' + $id + ')=' + $id + '\(\$,\d+,[^()]*\)\|\|\(\$\[\d+\]=(' + $id + ')&&' + $id + '&&!(' + $id + ')\?' + [regex]::Escape($jsx) + '\(' + [regex]::Escape($clawd) + ',\{\}\):null\)')
     if ($shown.Count -ne 1) {
         Write-Warning "resident-clawd：显示条件命中 $($shown.Count) 次，已跳过。"
         return
     }
     $m = $shown[0]
-    $start = ([regex]::Matches($text.Substring(0, $m.Index), 'var \$=' + $id + '\(\d+\),\{mountKey:') | Select-Object -Last 1).Index
-    $body = $text.Substring($start, $m.Index - $start)
+    $mount = [regex]::Matches($text.Substring(0, $m.Index), 'var \$=' + $id + '\(\d+\),\{mountKey:(' + $id + '),') | Select-Object -Last 1
+    $body = if ($mount) { $text.Substring($mount.Index, $m.Index - $mount.Index) } else { '' }
     $layout = & $pick $body ('[,;]' + [regex]::Escape($m.Groups[2].Value) + '=(' + $id + ')&&\(' + $id + '\|\|(' + $id + ')==="spawning"\)')
     $approval = & $pick $body ('pendingApproval:(' + $id + ')(?=[,}])')
     $reconnecting = & $pick $body ('reconnecting:(' + $id + '),settledDials')
+    $dropped = & $pick $text ('function (' + $id + ')\(e\)\{return e\?\.connection==="reconnecting"&&')
+    $redialing = if ($dropped) { & $pick $body ('(?<=[,;])(' + $id + ')=' + $id + '\(' + $id + ',' + [regex]::Escape($dropped.Groups[1].Value) + '\)') }
+    $stopping = & $pick $body ('&&\((' + $id + '\|\|' + $id + '\|\|' + $id + ')\)\?' + $id + '\(' + $id + ',"Stopping\\u2026"')
     $working = & $pick $text ('EnginePromptHint,\{[^{}]*isWorking:(' + $id + ')\}')
-    if (-not ($layout -and $approval -and $reconnecting -and $working)) {
+    $failed = & $pick $body ('displayError:(' + $id + '),')
+    if (-not ($layout -and $approval -and $reconnecting -and $redialing -and $stopping -and $working -and $failed)) {
         Write-Warning "resident-clawd：消息框状态的锚点不唯一，已跳过。"
         return
     }
-    $state = '{state:' + $layout.Groups[2].Value + '==="spawning"||' + $reconnecting.Groups[1].Value + '?"loading":' + $working.Groups[1].Value + '&&!' + $approval.Groups[1].Value + '?"working":void 0}'
-    $text = $text.Substring(0, $m.Index) + $m.Groups[1].Value + '=' + $layout.Groups[1].Value + '&&!' + $m.Groups[3].Value + '?' + $jsx + '(' + $clawd + ',' + $state + '):null' + $text.Substring($m.Index + $m.Length)
+    $a = $approval.Groups[1].Value
+    $state = '{state:' + $layout.Groups[2].Value + '==="spawning"?"spawn":' + $reconnecting.Groups[1].Value + '||' + $redialing.Groups[1].Value + '?"reconnect":(' + $stopping.Groups[1].Value + ')?"stop":' + $a + '?' + $a + '.tool.name==="AskUserQuestion"?"ask":' + $a + '.tool.name==="ExitPlanMode"?"plan":"approve":' + $working.Groups[1].Value + '?"work":' + $failed.Groups[1].Value + '?"error":void 0}'
+    # keyed by the composer's mount, so another session's turn never ends in this one's Clawd
+    $text = $text.Substring(0, $m.Index) + $m.Groups[1].Value + '=' + $layout.Groups[1].Value + '&&!' + $m.Groups[3].Value + '?' + $jsx + '(' + $clawd + ',' + $state + ',' + $mount.Groups[1].Value + '):null' + $text.Substring($m.Index + $m.Length)
 
-    # the Clawd itself: no idle scene while it shows a state, and its animation loops then, the crab walk while loading
+    # the Clawd itself: its figure and idle scenes give way to the stage while a move plays, and the stage gets the
+    # app's hooks (from the idle-scene hook), its scene player and the classes of its figure and scenes
     $card = $text.IndexOf('"data-testid":"start-card-clawd"')
     $from = if ($card -ge 0) { $text.LastIndexOf('function ', $card) } else { -1 }
     $head = if ($from -ge 0) { [regex]::Match($text.Substring($from), '^function ' + $id + '\((' + $id + ')\)\{') }
     $part = if ($head.Success) { $text.Substring($from, $card - $from) } else { '' }
-    $scene = [regex]::Matches($part, '\{scene:(' + $id + '),loop:' + $id + ',onComplete:' + $id + ',canMove:' + $id + ',stand:' + $id + '\}=' + $id + '\(\)')
-    $play = [regex]::Matches($part, '(' + $id + ')=' + $id + '\(\$,\d+,(' + $id + '),(' + $id + '),0\)\|\|\(\$\[\d+\]=\{replayToken:\2,className:\3,replayOnClick:!0\}\)')
-    if ($scene.Count -ne 1 -or $play.Count -ne 1) {
+    $scene = [regex]::Matches($part, '\{scene:(' + $id + '),loop:' + $id + ',onComplete:' + $id + ',canMove:(' + $id + '),stand:' + $id + '\}=(' + $id + ')\(\)')
+    $away = [regex]::Matches($part, '\{isAway:(' + $id + '),handlers:' + $id + ',figureClass:' + $id + ',grip:(' + $id + ')\}=' + $id + '\([^()]*\)')
+    if ($scene.Count -ne 1 -or $away.Count -ne 1) {
         Write-Warning "resident-clawd：Clawd 组件的锚点不符，已跳过。"
         return
     }
-    $props, $p, $s = $head.Groups[1].Value, $play[0], $scene[0]
-    # the later one first, so that the earlier index holds
-    $part = $part.Substring(0, $p.Index) + $p.Groups[1].Value + '={replayToken:' + $p.Groups[2].Value + ',className:' + $p.Groups[3].Value + ',replayOnClick:!0,listeningLoop:!!' + $props + '.state,animationUrl:' + $props + '.state==="loading"?"' + $crab.Groups[1].Value + '":void 0}' + $part.Substring($p.Index + $p.Length)
-    $part = $part.Substring(0, $s.Index + $s.Length) + ',' + $s.Groups[1].Value + '=' + $props + '.state?void 0:' + $s.Groups[1].Value + $part.Substring($s.Index + $s.Length)
-    $Scan.ModifiedTexts[$wrapper[0].Path] = $text.Substring(0, $from) + $part + $text.Substring($card)
+    $c, $moving, $idle = $scene[0].Groups[1].Value, $scene[0].Groups[2].Value, $scene[0].Groups[3].Value
+    $gone, $grip = $away[0].Groups[1].Value, $away[0].Groups[2].Value
+    $hidden = [regex]::Matches($part, '`\$\{(' + $id + ')\} \$\{' + [regex]::Escape($c) + '\|\|' + [regex]::Escape($gone) + '(?=\?"invisible":""\})')
+    $player = [regex]::Matches($part, [regex]::Escape($jsx) + '\((' + $id + '),\{\.\.\.' + [regex]::Escape($c) + ',loop:' + $id + ',onComplete:' + $id + ',className:(' + $id + ')\}\)')
+    $kids = [regex]::Matches($part, $id + '\(' + $id + ',' + $id + '\(' + $id + ',(' + $id + ')\)\)\),' + $id + '=`pointer-events-none relative h-0 ')
+    $hook = [regex]::Matches($text, 'function ' + [regex]::Escape($idle) + '\(\)\{[\s\S]*?\}function ')
+    $hookText = if ($hook.Count -eq 1) { $hook[0].Value } else { '' }
+    $useState = & $pick $hookText ('\{0:' + $id + ',1:' + $id + '\}=(' + $id + ')\(\)')
+    $useRef = & $pick $hookText ('(?<=[,;])' + $id + '=(' + $id + ')\(null\)')
+    $useEffect = & $pick $hookText ('(?<=[;,)])(' + $id + ')\(\(\)=>\{if\(')
+    if ($hidden.Count -ne 1 -or $player.Count -ne 1 -or $kids.Count -ne 1 -or -not ($useState -and $useRef -and $useEffect)) {
+        Write-Warning "resident-clawd：Clawd 组件或其钩子的锚点不符，已跳过。"
+        return
+    }
+    $parts = '{state:' + $useState.Groups[1].Value + ',ref:' + $useRef.Groups[1].Value + ',effect:' + $useEffect.Groups[1].Value + ',jsx:' + $jsx + ',scene:' + $player[0].Groups[1].Value + ',cls:' + $hidden[0].Groups[1].Value + ',box:' + $player[0].Groups[2].Value + '}'
+    $stage = ',claudeZhStage=claudeZhClawdStage(' + $head.Groups[1].Value + ',' + $moving + ',!!' + $c + ',' + $gone + ',' + $grip + ',' + $parts + '),' + $c + '=claudeZhStage?void 0:' + $c
+    # the later ones first, so that the earlier indices hold
+    $at = $kids[0].Groups[1].Index + $kids[0].Groups[1].Length
+    $part = $part.Substring(0, $at) + ',claudeZhStage' + $part.Substring($at)
+    $at = $hidden[0].Index + $hidden[0].Length
+    $part = $part.Substring(0, $at) + '||claudeZhStage' + $part.Substring($at)
+    $at = $away[0].Index + $away[0].Length
+    $part = $part.Substring(0, $at) + $stage + $part.Substring($at)
+
+    $runtime = @'
+// resident-clawd: Clawd's pixel moves, cut from the sheets and moves of Desktop's offline game and laid out like the
+// prompt box's own Lottie Clawd (a 55 by 37 grid of 50-unit cells), so the scene player draws them in its place.
+function claudeZhClawdFile(name) {
+  var cache = claudeZhClawdFile.c ??= {};
+  if (cache[name]) return cache[name];
+  // the game sways Clawd through these frames of its dizzy sheet when it bumps into something
+  var m = name === "dizzy" ? {sp: "Dizzy", start: 3, end: 30, fps: 14} : claudeZhClawdMoves[name], s = claudeZhClawdSheets[m.sp];
+  var px = Uint8Array.from(s.base, c => c === "." ? 255 : parseInt(c, 36)), all = [px.slice()];
+  for (let d of s.deltas) {
+    if (d) for (let t of d.split(",")) px[parseInt(t.slice(0, -1), 36)] = t.at(-1) === "." ? 255 : parseInt(t.at(-1), 36);
+    all.push(px.slice());
+  }
+  // the lead-in, then the loop, which may start before the lead-in does
+  var end = m.loop ? m.loop[1] : m.end, frames = all.slice(m.start, end + 1), from = 0;
+  if (m.loop && m.loop[0] < m.start) {
+    from = frames.length;
+    frames.push(...all.slice(m.loop[0], end + 1));
+  }
+  else if (m.loop) from = m.loop[0] - m.start;
+  // one shape per colour and frame picture, so each frame fills a colour as one path the way the Lottie Clawd does
+  // (a colour split across shapes shows hairline seams where their antialiased edges meet); the body's bottom middle
+  // sits where the Lottie Clawd's does
+  var n = frames.length, x0 = 26 - (s.a0[0] + s.a0[2] / 2), y0 = 37 - (s.a0[1] + s.a0[3]), groups = new Map();
+  frames.forEach((f, i) => {
+    let byColour = new Map();
+    f.forEach((v, k) => v !== 255 && (byColour.get(v) ?? byColour.set(v, []).get(v)).push(k));
+    for (let [v, at] of byColour) {
+      let key = v + ":" + at;
+      (groups.get(key) ?? groups.set(key, {v, on: Array(n).fill(0), at}).get(key)).on[i] = 100;
+    }
+  });
+  var shapes = [...groups.values()].map(({v, on, at}) => {
+    var it = [], keys = on.flatMap((x, i) => i && x === on[i - 1] ? [] : [{t: i, s: [x]}]);
+    for (let i = 0, j; i < at.length; i = j) {
+      for (j = i + 1; j < at.length && at[j] === at[j - 1] + 1 && at[j] % s.w; j++);
+      let w = (j - i) * 50, x = 36 + 50 * (at[i] % s.w + x0), y = 1 + 50 * ((at[i] / s.w | 0) + y0);
+      it.push({ty: "rc", p: {k: [x + w / 2, y + 25]}, s: {k: [w, 50]}});
+    }
+    it.push({ty: "fl", c: {k: [1, 3, 5].map(i => (parseInt(s.palette[v].slice(i, i + 2), 16) + .5) / 255)}, o: {k: keys.length > 1 ? keys : 100}});
+    return {ty: "gr", it};
+  });
+  return cache[name] = {file: {w: 2750, h: 1850, fr: m.fps, ip: 0, op: n, layers: [{shapes}]}, loopFromFrame: from, loops: !!m.loop};
+}
+
+// what Clawd plays while the session is in each state; work goes round its list
+var claudeZhClawdPlan = {
+  spawn: ["crabRun"], reconnect: ["run"], stop: ["turning"], approve: ["point"], ask: ["wave"], plan: ["lightbulb"], error: ["dizzy"],
+  work: ["laptop", "thinking", "thinking", "desktop", "lookAround", "lookAround"]
+};
+// the game's own idle flourishes, now and then while nothing goes on
+var claudeZhClawdIdle = ["sway", "meditate", "hula", "walk"];
+
+// a finished turn, the longer the bigger, up to the game's finale
+function claudeZhClawdFinale(t) {
+  return t < 3e4 ? ["excitedPick"] : t < 12e4 ? ["danceOnce"] : t < 6e5 ? ["breakOnce"] : t < 18e5 ? ["confettiCine", "danceCine"] : ["sparkCine", "confettiCine", Math.random() < .5 ? "danceCine" : "breakCine"];
+}
+
+// Moves change only where one ends, so Clawd never cuts a loop short, and a state stays on for two seconds at least.
+class claudeZhClawdSeq {
+  constructor(tick) {
+    this.tick = tick;
+    this.queue = [];
+    this.timers = [];
+    this.n = 0;
+    this.rot = 0;
+    this.since = 0;
+    this.play = this.turn = this.idle = null;
+    this.done = this.done.bind(this);
+    this.replay = this.replay.bind(this);
+  }
+  see(want, ok, asleep) {
+    this.ok = ok;
+    this.asleep = asleep;
+    if (want !== this.want) {
+      let busy = want === "work" || want === "approve" || want === "ask" || want === "plan" || want === "stop";
+      // a flourish or a finale gives way to whatever the session does next
+      if (want && (this.play?.state === "idle" || this.play?.state === "end")) this.play = null;
+      if (want) this.queue = this.queue.filter(e => e.state !== "end");
+      if (busy && !this.turn) {
+        this.turn = {at: Date.now()};
+        this.rot = 0;
+        this.queue.push({name: "startHop", state: "event"});
+      }
+      if (this.turn) this.turn.end = busy ? undefined : this.turn.end ?? Date.now();
+      if (want === "stop" && this.turn) this.turn.stopped = true;
+      this.want = want;
+    }
+    if (!ok) {
+      this.queue = [];
+      this.play = null;
+      this.clear();
+      return null;
+    }
+    if (!this.play) this.next();
+    return this.play;
+  }
+  next() {
+    var t = this.turn, s = this.want;
+    // a turn ends where a move does, and on going idle only a second after the work stopped, so a moment off work
+    // does not end it
+    if (t && t.end && (!s || s === "error") && !this.queue.length) {
+      if (!s && Date.now() < t.end + 1e3) s = "work";
+      else {
+        this.turn = null;
+        let end = s ? ["facepalm"] : t.stopped ? ["disappointed"] : claudeZhClawdFinale(t.end - t.at);
+        this.queue.push(...end.map(name => ({name, state: s ? "event" : "end"})));
+      }
+    }
+    var e = this.queue.shift(), p = this.play;
+    if (e) return this.start(e.name, e.state);
+    if (p && p.state !== s && claudeZhClawdPlan[p.state] && Date.now() < this.since + 2e3) s = p.state;
+    if (!s) return this.rest();
+    var list = claudeZhClawdPlan[s];
+    this.start(list[s === "work" ? this.rot++ % list.length : 0], s);
+  }
+  start(name, state) {
+    var at = Date.now(), f = claudeZhClawdFile(name);
+    if (state !== this.play?.state) this.since = at;
+    this.clear();
+    this.play = {name, state, key: ++this.n, at, until: at + (state === "work" ? 15e3 : claudeZhClawdPlan[state] ? Infinity : 0), ...f};
+    if (f.loops) for (let t of [at + 2e3, this.play.until]) if (t < Infinity) this.timers.push(setTimeout(this.tick, t - at));
+  }
+  rest() {
+    this.play = null;
+    this.idle ??= setTimeout(() => {
+      this.idle = null;
+      if (this.play) return;
+      if (this.want || !this.ok || this.asleep || !document.hasFocus()) return this.rest();
+      this.start(claudeZhClawdIdle[Math.random() * claudeZhClawdIdle.length | 0], "idle");
+      this.tick();
+    }, 25e3 + Math.random() * 25e3);
+  }
+  // asked when a loop comes round: go on while the state holds, its turn in the work round lasts, or two seconds have not passed
+  loop() {
+    var p = this.play, now = Date.now();
+    return !!p?.loops && (now < p.at + 2e3 || p.state === this.want && !this.queue.length && now < p.until);
+  }
+  done() {
+    var p = this.play;
+    if (!p) return;
+    // close the laptop or leave the desk before anything else
+    if (claudeZhClawdMoves[p.name + "Out"]) this.queue.unshift({name: p.name + "Out", state: p.state});
+    this.next();
+    this.tick();
+  }
+  replay() {
+    var p = this.play;
+    if (!p) return;
+    this.start(p.name, p.state);
+    this.tick();
+  }
+  clear() {
+    this.timers.forEach(clearTimeout);
+    this.timers = [];
+    clearTimeout(this.idle);
+    this.idle = null;
+  }
+}
+
+// Runs inside the Clawd component. r carries the app's hooks and parts: the scene player draws the move mirrored like
+// the Lottie Clawd, and the grip over it keeps the drag and takes the click that replays the move.
+function claudeZhClawdStage(props, ok, asleep, away, grip, r) {
+  var [, tick] = r.state(0), ref = r.ref(null), s = ref.current ??= new claudeZhClawdSeq(() => tick(n => n + 1));
+  r.effect(() => () => s.clear(), [s]);
+  // only the Clawd on the prompt box, which is handed a state, and not the one on the start card's rows
+  if (!("state" in props)) return null;
+  var p = s.see(props.state, ok, asleep);
+  if (!p || away) return null;
+  var hit = grip ?? r.jsx("div", {className: "mx-auto mt-[45px] w-[34px] h-[22px] pointer-events-auto"});
+  return r.jsx("div", {className: "contents", children: [
+    r.jsx(r.scene, {file: p.file, loopFromFrame: p.loopFromFrame, shiftX: 0, loop: s.loop(), onComplete: s.done, className: r.cls}, p.key),
+    r.jsx("div", {className: r.box, onClick: s.replay, children: hit}, "grip")
+  ]});
+}
+'@
+    $Scan.ModifiedTexts[$wrapper[0].Path] = $text.Substring(0, $from) + $part + $text.Substring($card) + "`nvar claudeZhClawdSheets=$sheetText,claudeZhClawdMoves=$moveText;`n" + $runtime + "`n"
     Write-Host "  已应用 resident-clawd：$($wrapper[0].Path)" -ForegroundColor Green
 }
 
