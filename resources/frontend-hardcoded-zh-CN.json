@@ -41,15 +41,15 @@
   ],
   [
     "Are you sure you want to delete 1 chat? This cannot be undone.",
-    "你确定要删除 1 个聊天吗？此操作无法撤消。"
+    "你确定要删除 1 个对话吗？此操作无法撤销。"
   ],
   [
     "Are you sure you want to delete {count} chat? This cannot be undone.",
-    "你确定要删除 {count} 个聊天吗？此操作无法撤消。"
+    "你确定要删除 {count} 个对话吗？此操作无法撤销。"
   ],
   [
     "Are you sure you want to delete {count} chats? This cannot be undone.",
-    "你确定要删除 {count} 个聊天吗？此操作无法撤消。"
+    "你确定要删除 {count} 个对话吗？此操作无法撤销。"
   ],
   [
     "Authorization tokens",
@@ -269,11 +269,11 @@
   ],
   [
     "label:\"Live artifacts\"",
-    "label:\"实时Artifacts\""
+    "label:\"实时 Artifacts\""
   ],
   [
     "\"New chat\"",
-    "\"新建聊天\""
+    "\"新建对话\""
   ],
   [
     "\"New session\"",
@@ -749,11 +749,11 @@
   ],
   [
     "Search chats...",
-    "搜索聊天..."
+    "搜索对话..."
   ],
   [
     "Search chats…",
-    "搜索聊天..."
+    "搜索对话..."
   ],
   [
     "Delete selected",
@@ -773,7 +773,7 @@
   ],
   [
     "Tr={local:\"Local\",remote:\"Cloud\",bridge:\"Remote Control\"}",
-    "Tr={local:\"本地\",remote:\"云端\",bridge:\"远程控制\"}"
+    "Tr={local:\"本地\",remote:\"云端\",bridge:\"Remote Control\"}"
   ],
   [
     "Write Main Process Heap Snapshot",
@@ -921,11 +921,11 @@
   ],
   [
     "e4e={cloud:\"Cloud\",bridge:\"Remote Control\",routine:\"Routine\"}",
-    "e4e={cloud:\"云端\",bridge:\"远程控制\",routine:\"例程\"}"
+    "e4e={cloud:\"云端\",bridge:\"Remote Control\",routine:\"例程\"}"
   ],
   [
     "fr=\"Remote Control\"",
-    "fr=\"远程控制\""
+    "fr=\"Remote Control\""
   ],
   [
     "hint:\"Full URL of the inference gateway endpoint.\"",
@@ -1137,11 +1137,11 @@
   ],
   [
     "Filter chats",
-    "筛选聊天"
+    "筛选对话"
   ],
   [
     "title:\"Chats\",noun:\"chat\",nouns:\"chats\",searchPlaceholder:\"Filter chats\",noResults:\"No chats match your search.\",emptyByTab:{recents:\"No chats yet.\",shared:\"You haven't shared any chats yet.\"}",
-    "title:\"聊天\",noun:\"聊天\",nouns:\"聊天\",searchPlaceholder:\"筛选聊天\",noResults:\"没有匹配的聊天。\",emptyByTab:{recents:\"还没有聊天。\",shared:\"你还没有共享任何聊天。\"}"
+    "title:\"对话\",noun:\"对话\",nouns:\"对话\",searchPlaceholder:\"筛选对话\",noResults:\"没有匹配的对话。\",emptyByTab:{recents:\"还没有对话。\",shared:\"你还没有共享任何对话。\"}"
   ],
   [
     "title:\"Tasks\",noun:\"task\",nouns:\"tasks\",searchPlaceholder:\"Filter tasks\",noResults:\"No tasks match your search.\",emptyByTab:{recents:\"No tasks yet.\",shared:\"You haven't shared any tasks yet.\"}",
@@ -1173,11 +1173,11 @@
   ],
   [
     "vi={local:\"Local\",remote:\"Cloud\",bridge:\"Remote Control\"}",
-    "vi={local:\"本地\",remote:\"云端\",bridge:\"远程控制\"}"
+    "vi={local:\"本地\",remote:\"云端\",bridge:\"Remote Control\"}"
   ],
   [
     "CR={local:\"Local\",remote:\"Cloud\",bridge:\"Remote Control\",slack:\"Slack\"}",
-    "CR={local:\"本地\",remote:\"云端\",bridge:\"远程控制\",slack:\"Slack\"}"
+    "CR={local:\"本地\",remote:\"云端\",bridge:\"Remote Control\",slack:\"Slack\"}"
   ],
   [
     "xYt={nextRun:\"Next run\",name:\"Name\"}",
@@ -1325,7 +1325,7 @@
   ],
   [
     "Only affects **tool calls**. Inference and MCP traffic are covered by their own allowlists elsewhere.\\n\\nWhen unset, only the inference endpoint is reachable from the sandbox; the agent's package installs (pip/npm) and web fetches will fail with a 403.\\n\\nAccepts exact hostnames (`api.github.com`), wildcards (`*.corp.com` matches one subdomain level), and `*` to allow all.\\n\\nWildcards don't cross schemes. `*.corp.com` matches `docs.corp.com` but not `corp.com` itself; add both if you need the apex.\\n\\nIP literals and localhost always resolve regardless of this list; this is a public-egress filter, not a sandbox.\\n\\nHosts you add here also need to be open on your network firewall. See **Egress Requirements** for the full allowlist.",
-    "仅影响**工具调用**。推理和 MCP 流量由各自的允许列表单独控制。\\n\\n未设置时，沙箱只能访问推理端点；代理的包安装（pip/npm）和网页获取会因 403 失败。\\n\\n接受精确主机名（`api.github.com`）、通配符（`*.corp.com` 匹配一级子域名）以及用于允许全部的 `*`。\\n\\n通配符不会跨越层级。`*.corp.com` 匹配 `docs.corp.com`，但不匹配 `corp.com` 本身；如果需要根域，请两者都添加。\\n\\nIP 字面量和 localhost 始终可解析，不受此列表影响；这是公网出站过滤器，不是沙箱。\\n\\n你在这里添加的主机还需要在网络防火墙中放行。完整允许列表见**出站要求**。"
+    "仅影响**工具调用**。推理和 MCP 流量由各自的允许列表单独控制。\\n\\n未设置时，沙盒只能访问推理端点；代理的包安装（pip/npm）和网页获取会因 403 失败。\\n\\n接受精确主机名（`api.github.com`）、通配符（`*.corp.com` 匹配一级子域名）以及用于允许全部的 `*`。\\n\\n通配符不会跨越层级。`*.corp.com` 匹配 `docs.corp.com`，但不匹配 `corp.com` 本身；如果需要根域，请两者都添加。\\n\\nIP 字面量和 localhost 始终可解析，不受此列表影响；这是公网出站过滤器，不是沙盒。\\n\\n你在这里添加的主机还需要在网络防火墙中放行。完整允许列表见**出站要求**。"
   ],
   [
     "\\\"Essential\\\" means the signals Anthropic needs to keep your deployment working: **crash stacks**, **startup failure reasons**, and **version/OS metadata**. No prompts, completions, file contents, or identifiers beyond a random install ID.\\n\\n**What you lose when this is on:** when a Cowork build hits a bug that only reproduces on your OS version or locale, Anthropic can't see it unless a user manually reports. Fixes ship slower.\\n\\n**Why this is discouraged, not blocked:** some air-gapped environments require zero outbound telemetry as a matter of policy. The switch exists for them. If you don't have that constraint, leave it off.",
@@ -1377,11 +1377,11 @@
   ],
   [
     "Claude will keep these in mind across chats and Cowork within Anthropic's guidelines.",
-    "Claude 会在聊天和 Cowork 中记住这些内容，并遵循 Anthropic 的指南。"
+    "Claude 会在对话和 Cowork 中记住这些内容，并遵循 Anthropic 的指南。"
   ],
   [
     "Claude will keep these in mind across chats and Cowork within",
-    "Claude 会在聊天和 Cowork 中记住这些内容，并遵循"
+    "Claude 会在对话和 Cowork 中记住这些内容，并遵循"
   ],
   [
     "Anthropic's guidelines",
@@ -1413,11 +1413,11 @@
   ],
   [
     "Monitor chats closely as this comes with",
-    "请密切关注聊天，因为这会带来"
+    "请密切关注对话，因为这会带来"
   ],
   [
     ". Monitor chats closely as this comes with",
-    "。请密切关注聊天，因为这会带来"
+    "。请密切关注对话，因为这会带来"
   ],
   [
     "security risks",
@@ -1445,11 +1445,11 @@
   ],
   [
     "Allow the use of your chats and coding sessions to train and improve Anthropic AI models.",
-    "允许使用你的聊天和编码会话来训练和改进 Anthropic AI 模型。"
+    "允许使用你的对话和编码会话来训练和改进 Anthropic AI 模型。"
   ],
   [
     "Allow Claude to remember relevant context from your chats. This setting controls memory for both chats and projects.",
-    "允许 Claude 记住你聊天中的相关上下文。此设置会同时控制聊天和项目的记忆。"
+    "允许 Claude 记住你对话中的相关上下文。此设置会同时控制对话和项目的记忆。"
   ],
   [
     "Import memory from other AI providers",
@@ -1457,7 +1457,7 @@
   ],
   [
     "Bring relevant context and data from another AI provider to Claude. We'll provide a prompt you can use to fetch the memory from your other account.",
-    "将其他 AI 提供商中的相关上下文和数据导入 Claude。我们会提供一段提示词，你可以用它从其他账号获取记忆。"
+    "将其他 AI 提供商中的相关上下文和数据导入 Claude。我们会提供一段提示词，你可以用它从其他账户获取记忆。"
   ],
   [
     "Start import",
@@ -1705,11 +1705,11 @@
   ],
   [
     "When safety measures flag a message, automatically switch to a different model to keep chatting.",
-    "当安全措施标记某条消息时，自动切换到其他模型以继续聊天。"
+    "当安全措施标记某条消息时，自动切换到其他模型以继续对话。"
   ],
   [
     "When off, your chat will pause instead.",
-    "关闭后，你的聊天将暂停。"
+    "关闭后，你的对话将暂停。"
   ],
   [
     "When off, your session will pause instead. Applies to web and remote sessions.",
@@ -1725,11 +1725,11 @@
   ],
   [
     "When safety measures flag a message, automatically switch to a different model to keep chatting. When off, your chat will pause instead.",
-    "当安全措施标记某条消息时，自动切换到其他模型以继续聊天。关闭后，你的聊天将暂停。"
+    "当安全措施标记某条消息时，自动切换到其他模型以继续对话。关闭后，你的对话将暂停。"
   ],
   [
     "When safety measures flag a message, automatically switch to a different model to keep chatting. When off, your session will pause instead. Applies to web and remote sessions.",
-    "当安全措施标记某条消息时，自动切换到其他模型以继续聊天。关闭后，你的会话将暂停。适用于网页和远程会话。"
+    "当安全措施标记某条消息时，自动切换到其他模型以继续对话。关闭后，你的会话将暂停。适用于网页和远程会话。"
   ],
   [
     "Auto-populate the model picker from /v1/models at launch; when this key isn't set in the config, discovery is skipped if the model list below makes it unnecessary.",
@@ -1737,11 +1737,11 @@
   ],
   [
     "Applies to both the Cowork and Code tabs. In the Cowork tab it governs the sandbox's web fetch, shell commands, and package installs. In the Code tab it is translated into Claude Code's network sandbox allowlist (claude.com); a separately deployed Claude Code managed-settings file on the endpoint takes precedence by default.",
-    "适用于 Cowork 和 Code 标签页。在 Cowork 标签页中，它控制沙箱的网页获取、shell 命令和包安装。在 Code 标签页中，它会转换为 Claude Code 的网络沙箱允许列表（claude.com）；默认情况下，端点上单独部署的 Claude Code 托管设置文件优先。"
+    "适用于 Cowork 和 Code 标签页。在 Cowork 标签页中，它控制沙盒的网页获取、shell 命令和包安装。在 Code 标签页中，它会转换为 Claude Code 的网络沙盒允许列表（claude.com）；默认情况下，端点上单独部署的 Claude Code 托管设置文件优先。"
   ],
   [
     "Does not apply to Web Search, which runs server-side at your inference provider rather than from the sandbox.",
-    "不适用于 Web Search；它在你的推理提供商服务器端运行，而不是从沙箱中运行。"
+    "不适用于 Web Search；它在你的推理提供商服务器端运行，而不是从沙盒中运行。"
   ],
   [
     "Only affects tool calls. Inference and MCP traffic are covered by their own allowlists elsewhere.",
@@ -1749,11 +1749,11 @@
   ],
   [
     "When unset, only the inference endpoint is reachable from the sandbox; the agent's package installs (pip/npm) and web fetches will fail with a 403.",
-    "未设置时，沙箱只能访问推理端点；代理的包安装（pip/npm）和网页获取会因 403 失败。"
+    "未设置时，沙盒只能访问推理端点；代理的包安装（pip/npm）和网页获取会因 403 失败。"
   ],
   [
     "Accepts exact hostnames ( api.github.com ), wildcards ( *.corp.com matches one subdomain level), and * to allow all. *.corp.com matches docs.corp.com but not corp.com itself; add both if you need the apex. IP literals and localhost always resolve regardless of this list; this is a public-egress filter, not a sandbox.",
-    "接受精确主机名（api.github.com）、通配符（*.corp.com 匹配一级子域名）以及用于允许全部的 *。*.corp.com 匹配 docs.corp.com，但不匹配 corp.com 本身；如果需要根域，请两者都添加。IP 字面量和 localhost 始终可解析，不受此列表影响；这是公网出站过滤器，不是沙箱。"
+    "接受精确主机名（api.github.com）、通配符（*.corp.com 匹配一级子域名）以及用于允许全部的 *。*.corp.com 匹配 docs.corp.com，但不匹配 corp.com 本身；如果需要根域，请两者都添加。IP 字面量和 localhost 始终可解析，不受此列表影响；这是公网出站过滤器，不是沙盒。"
   ],
   [
     "Hosts you add here also need to be open on your network firewall. See Egress Requirements for the full allowlist.",
@@ -1789,7 +1789,7 @@
   ],
   [
     "CHAT RESTRICTIONS",
-    "聊天限制"
+    "对话限制"
   ],
   [
     "Advanced file analysis",
@@ -1797,7 +1797,7 @@
   ],
   [
     "Allow Claude to run code in a local sandbox to analyze attached files it can't read natively — like Excel and PowerPoint — and perform inline data analysis. The sandbox can only read files attached to the conversation and has no network access. Off by default.",
-    "允许 Claude 在本地沙箱中运行代码，以分析它无法原生读取的附件文件，例如 Excel 和 PowerPoint，并执行内联数据分析。沙箱只能读取附加到对话中的文件，且没有网络访问权限。默认关闭。"
+    "允许 Claude 在本地沙盒中运行代码，以分析它无法原生读取的附件文件，例如 Excel 和 PowerPoint，并执行内联数据分析。沙盒只能读取附加到对话中的文件，且没有网络访问权限。默认关闭。"
   ],
   [
     "For OAuth-authenticated entries, the app builds the redirect URI as http://<callbackHost>:<callbackPort>/callback ; register that exact value with the OAuth provider. Tokens refresh automatically during a session, so users aren't interrupted when the initial access token expires.",
@@ -1845,11 +1845,11 @@
   ],
   [
     "In the Cowork tab it governs the sandbox's web fetch, shell commands, and package installs.",
-    "在 Cowork 标签页中，它控制沙箱的网页获取、shell 命令和包安装。"
+    "在 Cowork 标签页中，它控制沙盒的网页获取、shell 命令和包安装。"
   ],
   [
     "In the Code tab it is translated into Claude Code's network sandbox allowlist (claude.com); a separately deployed Claude Code managed-settings file on the endpoint takes precedence by default.",
-    "在 Code 标签页中，它会转换为 Claude Code 的网络沙箱允许列表（claude.com）；默认情况下，端点上单独部署的 Claude Code 托管设置文件优先。"
+    "在 Code 标签页中，它会转换为 Claude Code 的网络沙盒允许列表（claude.com）；默认情况下，端点上单独部署的 Claude Code 托管设置文件优先。"
   ],
   [
     "Accepts exact hostnames (",
@@ -1881,7 +1881,7 @@
   ],
   [
     "IP literals and localhost always resolve regardless of this list; this is a public-egress filter, not a sandbox.",
-    "IP 字面量和 localhost 始终可解析，不受此列表影响；这是公网出站过滤器，不是沙箱。"
+    "IP 字面量和 localhost 始终可解析，不受此列表影响；这是公网出站过滤器，不是沙盒。"
   ],
   [
     "Paths can reference",
@@ -1941,7 +1941,7 @@
   ],
   [
     "Allow Claude to run code in a local sandbox to analyze attached files it can't read natively",
-    "允许 Claude 在本地沙箱中运行代码，以分析它无法原生读取的附件文件"
+    "允许 Claude 在本地沙盒中运行代码，以分析它无法原生读取的附件文件"
   ],
   [
     "like Excel and PowerPoint",
@@ -1953,7 +1953,7 @@
   ],
   [
     "The sandbox can only read files attached to the conversation and has no network access.",
-    "沙箱只能读取附加到对话中的文件，且没有网络访问权限。"
+    "沙盒只能读取附加到对话中的文件，且没有网络访问权限。"
   ],
   [
     "Off by default.",
@@ -2045,7 +2045,7 @@
   ],
   [
     "Only affects tool calls. Inference and MCP traffic are covered by their own allowlists elsewhere. When unset, only the inference endpoint is reachable from the sandbox; the agent's package installs (pip/npm) and web fetches will fail with a 403.",
-    "仅影响工具调用。推理和 MCP 流量由其他位置的各自允许列表控制。未设置时，沙箱只能访问推理端点；代理的包安装（pip/npm）和网页获取会因 403 失败。"
+    "仅影响工具调用。推理和 MCP 流量由其他位置的各自允许列表控制。未设置时，沙盒只能访问推理端点；代理的包安装（pip/npm）和网页获取会因 403 失败。"
   ],
   [
     "builtinToolPolicy and this key may both be set; Auto mode is a user-selectable option alongside the default policy, not a replacement for it.",
@@ -2093,7 +2093,7 @@
   ],
   [
     "Based on your conversations in Claude chat.",
-    "基于你在 Claude 聊天中的对话。"
+    "基于你在 Claude 对话中的对话。"
   ],
   [
     "Looking at your month ...",
@@ -2249,7 +2249,7 @@
   ],
   [
     "Create keys, check usage, and more on Claude Platform. This requires another account, and API usage is billed separately.",
-    "在 Claude Platform 上创建密钥、查看用量等。这需要另一个账号，API 用量单独计费。"
+    "在 Claude Platform 上创建密钥、查看用量等。这需要另一个账户，API 用量单独计费。"
   ],
   [
     "Go to Claude Platform",
@@ -2325,7 +2325,7 @@
   ],
   [
     "Chat font",
-    "聊天字体"
+    "对话字体"
   ],
   [
     "Style",
@@ -2345,15 +2345,15 @@
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across chats and Cowork within Anthropic's guidelines.",
-    "Claude 将在符合 Anthropic 准则的前提下，在聊天和 Cowork 中为当前及所有关联账号记住这些内容。"
+    "Claude 将在符合 Anthropic 准则的前提下，在对话和 Cowork 中为当前及所有关联账户记住这些内容。"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across chats and Cowork within Anthropic’s guidelines.",
-    "Claude 将在符合 Anthropic 准则的前提下，在聊天和 Cowork 中为当前及所有关联账号记住这些内容。"
+    "Claude 将在符合 Anthropic 准则的前提下，在对话和 Cowork 中为当前及所有关联账户记住这些内容。"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across chats and Cowork within ",
-    "Claude 将在符合 Anthropic 准则的前提下，在聊天和 Cowork 中为当前及所有关联账号记住这些内容，但须遵守 "
+    "Claude 将在符合 Anthropic 准则的前提下，在对话和 Cowork 中为当前及所有关联账户记住这些内容，但须遵守 "
   ],
   [
     "Anthropic’s guidelines",
@@ -2365,11 +2365,11 @@
   ],
   [
     "Delete your account",
-    "删除你的账号"
+    "删除你的账户"
   ],
   [
     "Delete account",
-    "删除账号"
+    "删除账户"
   ],
   [
     "Anthropic believes in transparent data practices.",
@@ -2409,7 +2409,7 @@
   ],
   [
     "Shared chats",
-    "已分享的聊天"
+    "已分享的对话"
   ],
   [
     "Shared artifacts",
@@ -2429,7 +2429,7 @@
   ],
   [
     "Chat on web, iOS, Android, and on your desktop",
-    "在网页端、iOS、Android 以及桌面端进行聊天"
+    "在网页端、iOS、Android 以及桌面端进行对话"
   ],
   [
     "Generate code and visualize data",
@@ -2481,7 +2481,7 @@
   ],
   [
     "When safeguards flag a message, automatically switch to a different model to keep chatting. When off, your chat will pause instead.",
-    "当安全机制标记消息时，自动切换到其他模型继续聊天。关闭时，聊天将暂停。"
+    "当安全机制标记消息时，自动切换到其他模型继续对话。关闭时，对话将暂停。"
   ],
   [
     "Generate code, documents, and designs in a dedicated window alongside your conversation.",
@@ -2521,15 +2521,15 @@
   ],
   [
     "Generate memory from chats",
-    "从聊天中生成记忆"
+    "从对话中生成记忆"
   ],
   [
     "Allow Claude to generate memory from your chats.",
-    "允许 Claude 从你的聊天中生成记忆。"
+    "允许 Claude 从你的对话中生成记忆。"
   ],
   [
     "Allow Claude to generate memory from your chats",
-    "允许 Claude 从你的聊天中生成记忆"
+    "允许 Claude 从你的对话中生成记忆"
   ],
   [
     "Include sensitive topics in memory",
@@ -2561,7 +2561,7 @@
   ],
   [
     "When safeguards flag a message, automatically switch to a different model to keep chatting. When off, your session will pause instead. Applies to cloud sessions.",
-    "当安全机制标记消息时，自动切换到其他模型继续聊天。关闭时，会话将暂停。适用于云端会话。"
+    "当安全机制标记消息时，自动切换到其他模型继续对话。关闭时，会话将暂停。适用于云端会话。"
   ],
   [
     "Code appearance",
@@ -2701,11 +2701,11 @@
   ],
   [
     "Start or stop dictation in the chat you’re typing in.",
-    "在当前正在输入的聊天中开始或停止听写。"
+    "在当前正在输入的对话中开始或停止听写。"
   ],
   [
     "Start or stop dictation in the chat you're typing in.",
-    "在当前正在输入的聊天中开始或停止听写。"
+    "在当前正在输入的对话中开始或停止听写。"
   ],
   [
     "Yours",
@@ -2837,15 +2837,15 @@
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across chats and Cowork within",
-    "Claude 将在符合 Anthropic 准则的前提下，在聊天和 Cowork 中为当前及所有关联账号记住这些内容，但须遵守"
+    "Claude 将在符合 Anthropic 准则的前提下，在对话和 Cowork 中为当前及所有关联账户记住这些内容，但须遵守"
   ],
   [
     "Chats compact less since tools aren't pre-loaded.",
-    "由于未预加载工具，聊天压缩得较少。"
+    "由于未预加载工具，对话压缩得较少。"
   ],
   [
     "Chats compact less since tools aren’t pre-loaded.",
-    "由于未预加载工具，聊天压缩得较少。"
+    "由于未预加载工具，对话压缩得较少。"
   ],
   [
     "Permanently delete Anthropic’s server-side copies of your Claude Code sessions. Sessions stored locally on your computer aren’t affected. Cloud sessions are managed separately. Go to",
@@ -2909,7 +2909,7 @@
   ],
   [
     "Chats and tasks",
-    "聊天与任务"
+    "对话与任务"
   ],
   [
     "Last activity",
@@ -3049,11 +3049,11 @@
   ],
   [
     "Delete chat?",
-    "删除聊天？"
+    "删除对话？"
   ],
   [
     "Delete chat",
-    "删除聊天"
+    "删除对话"
   ],
   [
     "Search your activity",
@@ -3065,15 +3065,15 @@
   ],
   [
     "1 item will be permanently deleted. This cannot be undone.",
-    "1 项内容将被永久删除。此操作无法撤消。"
+    "1 项内容将被永久删除。此操作无法撤销。"
   ],
   [
     "1 item will be permanently deleted. This can't be undone.",
-    "1 项内容将被永久删除。此操作无法撤消。"
+    "1 项内容将被永久删除。此操作无法撤销。"
   ],
   [
     "1 item will be permanently deleted. This can’t be undone.",
-    "1 项内容将被永久删除。此操作无法撤消。"
+    "1 项内容将被永久删除。此操作无法撤销。"
   ],
   [
     "Sort · Last edited",
@@ -3129,27 +3129,27 @@
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across Cowork tasks within Anthropic’s guidelines. Learn more",
-    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账号记住这些内容。了解更多"
+    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账户记住这些内容。了解更多"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across Cowork tasks within Anthropic's guidelines. Learn more",
-    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账号记住这些内容。了解更多"
+    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账户记住这些内容。了解更多"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across Cowork tasks within Anthropic’s guidelines.",
-    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账号记住这些内容。"
+    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账户记住这些内容。"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across Cowork tasks within Anthropic's guidelines.",
-    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账号记住这些内容。"
+    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账户记住这些内容。"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across Cowork tasks within",
-    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账号记住这些内容，但须遵守"
+    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账户记住这些内容，但须遵守"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across Cowork tasks within ",
-    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账号记住这些内容，但须遵守 "
+    "Claude 将在符合 Anthropic 准则的前提下，在 Cowork 任务中为当前及所有关联账户记住这些内容，但须遵守 "
   ],
   [
     "Keep computer awake while Claude works",
@@ -3189,23 +3189,23 @@
   ],
   [
     "Local sandbox",
-    "本地沙箱"
+    "本地沙盒"
   ],
   [
     "Runs commands from Claude Code in an isolated sandbox. Applies to new sessions.",
-    "在隔离的沙箱中运行 Claude Code 的命令。适用于新会话。"
+    "在隔离的沙盒中运行 Claude Code 的命令。适用于新会话。"
   ],
   [
     "Strict sandbox mode",
-    "严格沙箱模式"
+    "严格沙盒模式"
   ],
   [
     "Blocks commands that can't run inside the sandbox (ssh, for example) instead of running them outside it or asking you. Applies to every Claude Code session on this computer, including the terminal, unless a project's own settings override it.",
-    "阻止无法在沙箱内运行的命令（例如 ssh），而不是在沙箱外运行或询问你。适用于这台计算机上的所有 Claude Code 会话（包括终端），除非项目自身的设置进行了覆盖。"
+    "阻止无法在沙盒内运行的命令（例如 ssh），而不是在沙盒外运行或询问你。适用于这台计算机上的所有 Claude Code 会话（包括终端），除非项目自身的设置进行了覆盖。"
   ],
   [
     "Blocks commands that can’t run inside the sandbox (ssh, for example) instead of running them outside it or asking you. Applies to every Claude Code session on this computer, including the terminal, unless a project’s own settings override it.",
-    "阻止无法在沙箱内运行的命令（例如 ssh），而不是在沙箱外运行或询问你。适用于这台计算机上的所有 Claude Code 会话（包括终端），除非项目自身的设置进行了覆盖。"
+    "阻止无法在沙盒内运行的命令（例如 ssh），而不是在沙盒外运行或询问你。适用于这台计算机上的所有 Claude Code 会话（包括终端），除非项目自身的设置进行了覆盖。"
   ],
   [
     "Browser tools",
@@ -3249,11 +3249,11 @@
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across chats and Cowork within Anthropic’s guidelines. Learn more",
-    "Claude 将在符合 Anthropic 准则的前提下，在聊天和 Cowork 中为当前及所有关联账号记住这些内容。了解更多"
+    "Claude 将在符合 Anthropic 准则的前提下，在对话和 Cowork 中为当前及所有关联账户记住这些内容。了解更多"
   ],
   [
     "Claude will keep these in mind for this and any of your associated accounts across chats and Cowork within Anthropic's guidelines. Learn more",
-    "Claude 将在符合 Anthropic 准则的前提下，在聊天和 Cowork 中为当前及所有关联账号记住这些内容。了解更多"
+    "Claude 将在符合 Anthropic 准则的前提下，在对话和 Cowork 中为当前及所有关联账户记住这些内容。了解更多"
   ],
   [
     "Give Claude role-level expertise with plugins.",
@@ -3293,7 +3293,7 @@
   ],
   [
     "Enable Chat. Quick questions and drafting.",
-    "启用聊天。用于快速提问和起草。"
+    "启用对话。用于快速提问和起草。"
   ],
   [
     "Hostnames the agent’s tools may reach from Cowork and Code sessions. Also surfaced under Egress Requirements.",
@@ -3321,11 +3321,11 @@
   ],
   [
     "Keep Claude from reading files outside a Code session’s working directories. File tools refuse such reads; sandboxed shell commands lose the home directory.",
-    "阻止 Claude 读取 Code 会话工作目录之外的文件。文件工具将拒绝此类读取；沙箱中的 shell 命令将失去主目录访问权限。"
+    "阻止 Claude 读取 Code 会话工作目录之外的文件。文件工具将拒绝此类读取；沙盒中的 shell 命令将失去主目录访问权限。"
   ],
   [
     "Keep Claude from reading files outside a Code session's working directories. File tools refuse such reads; sandboxed shell commands lose the home directory.",
-    "阻止 Claude 读取 Code 会话工作目录之外的文件。文件工具将拒绝此类读取；沙箱中的 shell 命令将失去主目录访问权限。"
+    "阻止 Claude 读取 Code 会话工作目录之外的文件。文件工具将拒绝此类读取；沙盒中的 shell 命令将失去主目录访问权限。"
   ],
   [
     "Disable bypass permissions mode",
@@ -3577,11 +3577,11 @@
   ],
   [
     "Lets users export this computer’s chats, Cowork tasks, and Code sessions as a zip another install can import. No effect unless ",
-    "允许用户将这台电脑的聊天、Cowork 任务和 Code 会话导出为 zip，供其他安装导入。除非 "
+    "允许用户将这台电脑的对话、Cowork 任务和 Code 会话导出为 zip，供其他安装导入。除非 "
   ],
   [
     "Lets users export this computer's chats, Cowork tasks, and Code sessions as a zip another install can import. No effect unless ",
-    "允许用户将这台电脑的聊天、Cowork 任务和 Code 会话导出为 zip，供其他安装导入。除非 "
+    "允许用户将这台电脑的对话、Cowork 任务和 Code 会话导出为 zip，供其他安装导入。除非 "
   ],
   [
     " is true.",
@@ -3593,7 +3593,7 @@
   ],
   [
     "Prompt to import at the top of a new chat or task. ",
-    "在新聊天或任务顶部显示导入提示。"
+    "在新对话或任务顶部显示导入提示。"
   ],
   [
     ": only when earlier Claude sessions are found on this computer. ",
@@ -3657,11 +3657,11 @@
   ],
   [
     "Chat retention period",
-    "聊天保留期限"
+    "对话保留期限"
   ],
   [
     "Delete chats, with their files, after this many days without activity. Unset: kept until the user deletes them. Projects and memory stay.",
-    "聊天在无活动达到此天数后连同其文件一起删除。未设置：一直保留，直至用户自行删除。项目和记忆不受影响。"
+    "对话在无活动达到此天数后连同其文件一起删除。未设置：一直保留，直至用户自行删除。项目和记忆不受影响。"
   ],
   [
     "Cowork retention period",
@@ -3733,11 +3733,11 @@
   ],
   [
     "Sign in to your account",
-    "登录你的账号"
+    "登录你的账户"
   ],
   [
     "Log in to your account",
-    "登录你的账号"
+    "登录你的账户"
   ],
   [
     "Continue with Google",
@@ -3809,23 +3809,23 @@
   ],
   [
     "Choose an account",
-    "选择账号"
+    "选择账户"
   ],
   [
     "Create an account",
-    "创建账号"
+    "创建账户"
   ],
   [
     "Don't have an account?",
-    "还没有账号？"
+    "还没有账户？"
   ],
   [
     "Don’t have an account?",
-    "还没有账号？"
+    "还没有账户？"
   ],
   [
     "Already have an account?",
-    "已有账号？"
+    "已有账户？"
   ],
   [
     "Sign out",
@@ -3921,7 +3921,7 @@
   ],
   [
     "Allow Claude to search for relevant details in past chats.",
-    "允许 Claude 在过去的聊天中搜索相关细节。"
+    "允许 Claude 在过去的对话中搜索相关细节。"
   ],
   [
     "Areas",
@@ -4813,7 +4813,7 @@
   ],
   [
     "Use your saved memory in this panel’s replies. Fixed once the chat starts.",
-    "在此面板的回复中使用你保存的记忆。聊天开始后无法更改。"
+    "在此面板的回复中使用你保存的记忆。对话开始后无法更改。"
   ],
   [
     "Users connect and sign in before any tools or resources are available.",
@@ -4849,7 +4849,7 @@
   ],
   [
     "Where Remote Control starts on your device without asking. Claude may run commands there without asking.",
-    "远程控制在你设备上默认启动的位置，不会询问你。Claude 可能会在那里直接运行命令而不询问。"
+    "Remote Control 在你设备上默认启动的位置，不会询问你。Claude 可能会在那里直接运行命令而不询问。"
   ],
   [
     "Where do I find these IDs?",
@@ -5041,7 +5041,7 @@
   ],
   [
     "Search across all of your company's tools in one place. Find anything across email, chat, documents, and wikis without switching between apps.",
-    "在一处搜索公司的所有工具。不用切换应用，就能在邮件、聊天、文档和 wiki 中找到任何内容。"
+    "在一处搜索公司的所有工具。不用切换应用，就能在邮件、对话、文档和 wiki 中找到任何内容。"
   ],
   [
     "Streamline finance and accounting workflows, from journal entries and reconciliation to financial statements and variance analysis. Speed up audit prep, month-end close, and keeping your books clean.",
@@ -5077,7 +5077,7 @@
   ],
   [
     "Official Slack MCP server for interactive and collaborative workflows. Surface insights, draft messages, and engage teams directly within Slack from Claude Cowork.",
-    "官方 Slack MCP 服务器，用于互动协作工作流。在 Claude Cowork中直接于 Slack 内提炼洞察、起草消息、与团队互动。"
+    "官方 Slack MCP 服务器，用于互动协作工作流。在 Claude Cowork 中直接于 Slack 内提炼洞察、起草消息、与团队互动。"
   ],
   [
     "Claude plugin for planning, building, and debugging Zoom integrations across REST APIs, SDKs, webhooks, bots, and MCP workflows",
@@ -5093,11 +5093,11 @@
   ],
   [
     "Manage tasks, plan your day, and build up memory of important context about your work. Syncs with your calendar, email, and chat to keep everything organized and on track.",
-    "管理任务、规划一天，并积累关于你工作的重要背景记忆。与日历、邮件和聊天同步，让一切井井有条、按计划推进。"
+    "管理任务、规划一天，并积累关于你工作的重要背景记忆。与日历、邮件和对话同步，让一切井井有条、按计划推进。"
   ],
   [
     "Sales skills that work with the tools your team already uses - your CRM, email, calendar, chat and call recorder - or with uploaded files. Prep calls, summarize and follow up, research accounts, review deals and pipeline, and write the forecast. When you ask, it can update CRM records, create email drafts or send email, post to chat and book meetings through your connected tools.",
-    "可配合团队现有工具（CRM、邮件、日历、聊天和通话录音）或上传文件使用的销售技能。准备通话、总结跟进、调研客户、复盘交易和销售管道、撰写预测。在你要求时，还能通过已连接的工具更新 CRM 记录、创建邮件草稿或发送邮件、在聊天中发帖和预约会议。"
+    "可配合团队现有工具（CRM、邮件、日历、对话和通话录音）或上传文件使用的销售技能。准备通话、总结跟进、调研客户、复盘交易和销售管道、撰写预测。在你要求时，还能通过已连接的工具更新 CRM 记录、创建邮件草稿或发送邮件、在对话中发帖和预约会议。"
   ],
   [
     "Pre-built small business workflows to help you run and grow your business. Supports a majority of the tools you already use. You approve every step that touches money or customers. Install and then ask Claude to help you get onboarded.",
@@ -5301,7 +5301,7 @@
   ],
   [
     "Added a Usage page in Settings for custom deployments, showing token usage across Chat, Cowork, and Code.",
-    "在“设置”中为自定义部署新增“用量”页面，显示聊天、Cowork 和 Code 的 token 用量。"
+    "在“设置”中为自定义部署新增“用量”页面，显示对话、Cowork 和 Code 的 token 用量。"
   ],
   [
     "Added an All tab to organization plugins that browses and searches every configured marketplace at once, and labeled plugins with their source marketplace so they can be filtered when more than one is configured.",
@@ -5341,7 +5341,7 @@
   ],
   [
     "Added capture and annotation for the page the Browser pane is showing, including external sites, so you can mark up what you see and attach the image to chat.",
-    "新增对浏览器窗格所显示页面（包括外部网站）的截取和标注功能，让你可以标记所见内容并将图片附加到聊天中。"
+    "新增对浏览器窗格所显示页面（包括外部网站）的截取和标注功能，让你可以标记所见内容并将图片附加到对话中。"
   ],
   [
     "Added Claude Fable 5 to the model picker for organizations with access.",
@@ -5381,7 +5381,7 @@
   ],
   [
     "Added Esc as a way to end voice mode in the chat composer.",
-    "新增使用 Esc 结束聊天输入框中语音模式的方式。"
+    "新增使用 Esc 结束对话输入框中语音模式的方式。"
   ],
   [
     "Added Excel, Word and PowerPoint previews in the Code tab when Claude's workspace isn't running yet: Excel opens in the document viewer, and opening a Word or PowerPoint file starts the workspace.",
@@ -5401,7 +5401,7 @@
   ],
   [
     "Added inline playback for video outputs in the file pane, with thumbnails in the chat.",
-    "新增在文件窗格中内嵌播放视频输出，并在聊天中显示缩略图。"
+    "新增在文件窗格中内嵌播放视频输出，并在对话中显示缩略图。"
   ],
   [
     "Added installing and updating plugins from admin-configured marketplaces on devices where Cowork isn't available, from the Code tab or the Cowork tab.",
@@ -5441,7 +5441,7 @@
   ],
   [
     "Added Projects for organizing Chat conversations: create a project, start a chat inside it, or move existing chats in. Projects stays available even when your administrator has turned the Cowork tab off.",
-    "新增用于整理聊天对话的项目：创建项目、在其中开始聊天，或将现有聊天移入其中。即使管理员关闭了 Cowork 标签页，项目也仍然可用。"
+    "新增用于整理对话对话的项目：创建项目、在其中开始对话，或将现有对话移入其中。即使管理员关闭了 Cowork 标签页，项目也仍然可用。"
   ],
   [
     "Added running dev servers to the Background tasks panel, with stop and open-preview actions.",
@@ -5465,7 +5465,7 @@
   ],
   [
     "Added suggestions for plugins and skills from your organization's own library in chat.",
-    "新增在聊天中推荐来自你所在组织自有库的插件和技能。"
+    "新增在对话中推荐来自你所在组织自有库的插件和技能。"
   ],
   [
     "Added support for background agents: long-running tasks now stay signed in after your identity provider's access token expires.",
@@ -5497,7 +5497,7 @@
   ],
   [
     "Added support in Chat for skills from organization-provided plugins, and Chat-only users can now see and manage those plugins under Customize, matching Cowork and Code.",
-    "新增聊天中对组织提供的插件所含技能的支持，仅使用聊天的用户现在可以在“自定义”下查看和管理这些插件，与 Cowork 和 Code 保持一致。"
+    "新增对话中对组织提供的插件所含技能的支持，仅使用对话的用户现在可以在“自定义”下查看和管理这些插件，与 Cowork 和 Code 保持一致。"
   ],
   [
     "Added the ability to add suggested skills in local sessions, and plugins from your personal marketplaces, directly from their suggestion cards.",
@@ -5505,7 +5505,7 @@
   ],
   [
     "Added the ability to archive or delete the current chat, project, task, or coding session directly from the command palette ([[cmd+k]]).",
-    "新增直接从命令面板（[[cmd+k]]）归档或删除当前聊天、项目、任务或编程会话的功能。"
+    "新增直接从命令面板（[[cmd+k]]）归档或删除当前对话、项目、任务或编程会话的功能。"
   ],
   [
     "Added the ability to attach files in SSH Code sessions.",
@@ -5533,11 +5533,11 @@
   ],
   [
     "Added the health-data consent dialog and the Microsoft 365 work-account notice before a connector is added from a chat suggestion or the suggested-connectors card.",
-    "通过聊天建议或建议连接器卡片添加连接器之前，新增了健康数据同意对话框和 Microsoft 365 工作账号提示。"
+    "通过对话建议或建议连接器卡片添加连接器之前，新增了健康数据同意对话框和 Microsoft 365 工作账户提示。"
   ],
   [
     "Added the inferenceVertexOAuthLoginHint managed configuration key to pre-fill the Google account chooser when signing in to Vertex AI, so users in organizations federated to a third-party identity provider land on the right account automatically.",
-    "新增 inferenceVertexOAuthLoginHint 托管配置项，用于在登录 Vertex AI 时预填 Google 账号选择器，让所属组织联合到第三方身份提供商的用户自动进入正确的账号。"
+    "新增 inferenceVertexOAuthLoginHint 托管配置项，用于在登录 Vertex AI 时预填 Google 账户选择器，让所属组织联合到第三方身份提供商的用户自动进入正确的账户。"
   ],
   [
     "Added the option to sign in to claude.ai directly from the import wizard to fetch your data export, with no manual zip download needed.",
@@ -5561,7 +5561,7 @@
   ],
   [
     "Admin contact is required for Azure accounts.",
-    "Azure 账号需要填写管理员联系人。"
+    "Azure 账户需要填写管理员联系人。"
   ],
   [
     "Albania Tax Identification Number",
@@ -5801,7 +5801,7 @@
   ],
   [
     "Build a morning brief from your email, calendar, chat, and notes.",
-    "根据你的邮件、日历、聊天和笔记，生成晨间简报。"
+    "根据你的邮件、日历、对话和笔记，生成晨间简报。"
   ],
   [
     "Build a themed and segmented summary of company engagement data with a 30 day action plan.",
@@ -5953,7 +5953,7 @@
   ],
   [
     "Changed app launch to open the home composer on the last-used Chat or Cowork mode instead of always opening Cowork first.",
-    "调整了应用启动行为：主页输入框现在会打开上次使用的聊天或 Cowork 模式，而不是总是先打开 Cowork。"
+    "调整了应用启动行为：主页输入框现在会打开上次使用的对话或 Cowork 模式，而不是总是先打开 Cowork。"
   ],
   [
     "Changed gateway device-code sign-in to refresh silently when the gateway also issues a refresh token, instead of prompting you to sign in again each time the access token expires.",
@@ -5965,7 +5965,7 @@
   ],
   [
     "Changed hooks from organization plugins to also run in Chat, matching Cowork and Code.",
-    "调整了来自组织插件的钩子：现在也会在聊天中运行，与 Cowork 和代码保持一致。"
+    "调整了来自组织插件的钩子：现在也会在对话中运行，与 Cowork 和代码保持一致。"
   ],
   [
     "Changed live artifact sharing to follow your organization's Artifacts setting and sharing policies: members no longer see sharing options their organization has turned off, and already-shared artifacts keep Copy link and Unshare.",
@@ -6005,7 +6005,7 @@
   ],
   [
     "Changed the automatic move of scheduled tasks to the cloud, for accounts where it has started: the app now waits about a minute after the computer wakes, and while offline checks again each minute, instead of trying at once and then waiting hours after a failed try.",
-    "调整了已开始自动将定时任务移至云端的账号的行为：应用现在会在电脑唤醒后等待约一分钟，离线时每分钟重新检查一次，而不是立即尝试、失败后再等待数小时。"
+    "调整了已开始自动将定时任务移至云端的账户的行为：应用现在会在电脑唤醒后等待约一分钟，离线时每分钟重新检查一次，而不是立即尝试、失败后再等待数小时。"
   ],
   [
     "Changed the Code tab to be hidden entirely, rather than shown greyed out, when an administrator has disabled Code.",
@@ -6081,7 +6081,7 @@
   ],
   [
     "Choose who can view this chat",
-    "选择谁可以查看此聊天"
+    "选择谁可以查看此对话"
   ],
   [
     "Choose who can view this session",
@@ -6401,7 +6401,7 @@
   ],
   [
     "Couldn't send feedback: this account has no active organization.",
-    "无法发送反馈：此账号没有活跃的组织。"
+    "无法发送反馈：此账户没有活跃的组织。"
   ],
   [
     "Couldn’t start this task on your organization’s infrastructure. Contact your IT administrator if this keeps happening.",
@@ -6661,7 +6661,7 @@
   ],
   [
     "Dev tools gate not enabled for this account.",
-    "此账号未启用开发者工具。"
+    "此账户未启用开发者工具。"
   ],
   [
     "Diagnose a bug in your code and identify the root-cause.",
@@ -7041,7 +7041,7 @@
   ],
   [
     "Fixed a failed message reappearing over newer typing, dictated text dropped when a queued message sent, the first message after a voice conversation replying to an earlier response, and a new chat from the command palette sending into an open incognito chat or being lost.",
-    "修复了发送失败的消息覆盖在新输入内容之上重新出现、排队消息发出时语音输入的文字被丢弃、语音对话后的第一条消息回复了更早的回答，以及从命令面板新建的聊天被发送到已打开的无痕聊天或丢失的问题。"
+    "修复了发送失败的消息覆盖在新输入内容之上重新出现、排队消息发出时语音输入的文字被丢弃、语音对话后的第一条消息回复了更早的回答，以及从命令面板新建的对话被发送到已打开的无痕对话或丢失的问题。"
   ],
   [
     "Fixed a follow-up message sent while Claude was still writing a reply sometimes being dropped, with the reply cut off.",
@@ -7061,7 +7061,7 @@
   ],
   [
     "Fixed a message typed into a new chat or task being lost when you are asked to sign in again before sending.",
-    "修复了在新聊天或新任务中输入的消息，在发送前被要求重新登录时丢失的问题。"
+    "修复了在新对话或新任务中输入的消息，在发送前被要求重新登录时丢失的问题。"
   ],
   [
     "Fixed a new session sometimes taking over the directory another session was still working in.",
@@ -7225,11 +7225,11 @@
   ],
   [
     "Fixed chat refusing new messages after the weekly Cowork limit was used up.",
-    "修复了 Cowork 每周额度用完后聊天拒绝新消息的问题。"
+    "修复了 Cowork 每周额度用完后对话拒绝新消息的问题。"
   ],
   [
     "Fixed chats started inside a Project not picking up the Project's Instructions and Context links, including reading the files linked there.",
-    "修复了在项目内开始的聊天没有读取项目的“指令”和“上下文”链接（包括读取其中链接的文件）的问题。"
+    "修复了在项目内开始的对话没有读取项目的“指令”和“上下文”链接（包括读取其中链接的文件）的问题。"
   ],
   [
     "Fixed Claude being unable to read the output of its own background commands in sessions restricted by an administrator's allowed workspace folders.",
@@ -7245,7 +7245,7 @@
   ],
   [
     "Fixed Claude Design links in chat navigating the app in place instead of opening Claude Design.",
-    "修复了聊天中的 Claude Design 链接在应用内原地跳转，而不是打开 Claude Design 的问题。"
+    "修复了对话中的 Claude Design 链接在应用内原地跳转，而不是打开 Claude Design 的问题。"
   ],
   [
     "Fixed Claude Desktop on Linux entering a crash-and-relaunch loop that consumed heavy processor time when automatic session restore ran into persistent graphics failures.",
@@ -7373,7 +7373,7 @@
   ],
   [
     "Fixed deployments without cloud features, or with the Cowork tab turned off, showing controls that could not work there, including Remote Control, automatic pull requests, the Cloud and Slack session filters, Add marketplace, and Cowork slash commands.",
-    "修复了没有云功能或已关闭 Cowork 标签页的部署中，显示无法使用的控件的问题，包括远程控制、自动拉取请求、云端和 Slack 会话筛选器、添加市场以及 Cowork 斜杠命令。"
+    "修复了没有云功能或已关闭 Cowork 标签页的部署中，显示无法使用的控件的问题，包括 Remote Control、自动拉取请求、云端和 Slack 会话筛选器、添加市场以及 Cowork 斜杠命令。"
   ],
   [
     "Fixed device attestation failing on Windows when sending several messages at once.",
@@ -7401,7 +7401,7 @@
   ],
   [
     "Fixed Download in the chat's file pane failing for a document Claude saved to your project.",
-    "修复了聊天文件窗格中，下载 Claude 保存到你项目中的文档时失败的问题。"
+    "修复了对话文件窗格中，下载 Claude 保存到你项目中的文档时失败的问题。"
   ],
   [
     "Fixed Duplicate saving an empty copy of a configuration, and Claude API key sign-in overwriting a saved configuration, when the configuration's file could not be read, for example while another program briefly had it locked.",
@@ -7413,7 +7413,7 @@
   ],
   [
     "Fixed editing a sent message starting from text missing parts of what you sent, attached files disappearing when you typed a reply to Claude's question card, a removed text file still being kept among the chat's files, and large documents from a connected app blocking sending.",
-    "修复了编辑已发送消息时起始文本缺少部分已发送内容、在回复 Claude 的提问卡片时附件消失、已移除的文本文件仍保留在聊天文件中，以及来自已连接应用的大型文档阻止发送的问题。"
+    "修复了编辑已发送消息时起始文本缺少部分已发送内容、在回复 Claude 的提问卡片时附件消失、已移除的文本文件仍保留在对话文件中，以及来自已连接应用的大型文档阻止发送的问题。"
   ],
   [
     "Fixed enforcement of the managed Auto mode opt-out.",
@@ -7541,7 +7541,7 @@
   ],
   [
     "Fixed new messages being queued instead of sent after reopening a chat whose last message had no reply yet.",
-    "修复了重新打开最后一条消息尚未得到回复的聊天后，新消息被排队而不是直接发送的问题。"
+    "修复了重新打开最后一条消息尚未得到回复的对话后，新消息被排队而不是直接发送的问题。"
   ],
   [
     "Fixed new session worktrees branching from the currently checked-out branch instead of the repository's default branch, and archived sessions leaving their worktree folders on disk.",
@@ -7573,7 +7573,7 @@
   ],
   [
     "Fixed organization-managed settings not loading, and Remote Control not connecting automatically, for some users until they signed out and back in.",
-    "修复了部分用户的组织托管设置无法加载、远程控制无法自动连接，必须退出登录后重新登录才能恢复的问题。"
+    "修复了部分用户的组织托管设置无法加载、Remote Control 无法自动连接，必须退出登录后重新登录才能恢复的问题。"
   ],
   [
     "Fixed permission requests and questions not appearing in popped-out windows and split panes after the main window switched away from the Code tab.",
@@ -7609,11 +7609,11 @@
   ],
   [
     "Fixed preview panes stealing keyboard focus from the chat input when they reloaded or navigated.",
-    "修复了预览窗格在重新加载或导航时抢占聊天输入框键盘焦点的问题。"
+    "修复了预览窗格在重新加载或导航时抢占对话输入框键盘焦点的问题。"
   ],
   [
     "Fixed problems while a chat was open in its own window: the conversation could jump during streaming when the main window was minimized, usage and credits buttons in the main window could stop working, and the browser, artifact, and file preview panes could go blank.",
-    "修复了聊天在独立窗口中打开时出现的问题：主窗口最小化时，流式输出期间对话可能跳动；主窗口中的用量和额度按钮可能失灵；浏览器、Artifact 和文件预览窗格可能变成空白。"
+    "修复了对话在独立窗口中打开时出现的问题：主窗口最小化时，流式输出期间对话可能跳动；主窗口中的用量和额度按钮可能失灵；浏览器、Artifact 和文件预览窗格可能变成空白。"
   ],
   [
     "Fixed prompt caching not being applied in sessions that use an inference gateway or custom endpoint.",
@@ -7621,7 +7621,7 @@
   ],
   [
     "Fixed Quick Entry: prompts sent while the app was still loading could be lost, files sent to an existing chat lost their names (leaving text, code, and Office documents unreadable to Claude), and using it right after an app update could crash the app.",
-    "修复了快速输入：应用仍在加载时发送的提示词可能丢失，发送到现有聊天的文件会丢失文件名（导致 Claude 无法读取文本、代码和 Office 文档），以及在应用更新后立即使用可能导致应用崩溃。"
+    "修复了快速输入：应用仍在加载时发送的提示词可能丢失，发送到现有对话的文件会丢失文件名（导致 Claude 无法读取文本、代码和 Office 文档），以及在应用更新后立即使用可能导致应用崩溃。"
   ],
   [
     "Fixed rare freezes when a transcript contained very large whitespace-padded messages or tool output.",
@@ -7645,15 +7645,15 @@
   ],
   [
     "Fixed reloading or reopening a temporary chat rebuilding the page a moment after it loads, which could discard text typed early.",
-    "修复了重新加载或重新打开临时聊天时页面在加载后片刻被重建，可能丢弃提前输入文字的问题。"
+    "修复了重新加载或重新打开临时对话时页面在加载后片刻被重建，可能丢弃提前输入文字的问题。"
   ],
   [
     "Fixed Remote Control sessions sometimes never connecting when opened while idle, staying off your other devices after a stop or interruption until turned back on by hand, and looking idle instead of reporting that the host computer is offline.",
-    "修复了远程控制会话在空闲时打开有时一直无法连接、停止或中断后在你的其他设备上保持关闭状态直到手动重新开启，以及显示为空闲而不是报告主机电脑离线的问题。"
+    "修复了Remote Control会话在空闲时打开有时一直无法连接、停止或中断后在你的其他设备上保持关闭状态直到手动重新开启，以及显示为空闲而不是报告主机电脑离线的问题。"
   ],
   [
     "Fixed Remote Control sessions spinning forever with no error after you sent a message when the hosting computer was no longer connected.",
-    "修复了当托管电脑不再连接时，你发送消息后远程控制会话无限转圈且没有错误提示的问题。"
+    "修复了当托管电脑不再连接时，你发送消息后Remote Control会话无限转圈且没有错误提示的问题。"
   ],
   [
     "Fixed remote sessions re-prompting for access to folders you had already trusted.",
@@ -7737,7 +7737,7 @@
   ],
   [
     "Fixed sessions failing to start on Windows for accounts with many plugins installed.",
-    "修复了在 Windows 上，安装了大量插件的账号无法启动会话的问题。"
+    "修复了在 Windows 上，安装了大量插件的账户无法启动会话的问题。"
   ],
   [
     "Fixed sessions failing to start on Windows for accounts with many saved artifacts, scheduled tasks, or connected folders.",
@@ -7821,7 +7821,7 @@
   ],
   [
     "Fixed starting a chat inside a project showing a blank screen until the response finished, and leaving the chat without its project name or title.",
-    "修复了在项目内开始聊天时，屏幕空白直到回复结束，并且聊天缺少项目名称或标题的问题。"
+    "修复了在项目内开始对话时，屏幕空白直到回复结束，并且对话缺少项目名称或标题的问题。"
   ],
   [
     "Fixed starting a session and swapping repositories stalling in organizations with very large repository lists: the pickers now load repositories page by page, find the rest as you type, say when more are available by searching, and report a failed search instead of showing empty results.",
@@ -7849,11 +7849,11 @@
   ],
   [
     "Fixed text typed on the new chat page sometimes disappearing when turning on incognito.",
-    "修复了开启无痕模式时，新聊天页面上输入的文字有时会消失的问题。"
+    "修复了开启无痕模式时，新对话页面上输入的文字有时会消失的问题。"
   ],
   [
     "Fixed the @-mention dropdown, side-chat panel, and plan-comment popover rendering, resizing, and dismissing in the wrong window when a session is opened in its own window.",
-    "修复了会话在自己的窗口中打开时，@ 提及下拉菜单、侧边聊天面板和计划评论弹出框在错误窗口中渲染、调整大小和关闭的问题。"
+    "修复了会话在自己的窗口中打开时，@ 提及下拉菜单、侧边对话面板和计划评论弹出框在错误窗口中渲染、调整大小和关闭的问题。"
   ],
   [
     "Fixed the /schedule command in Cowork showing as unavailable.",
@@ -7905,7 +7905,7 @@
   ],
   [
     "Fixed the app losing administrator-enabled features, such as the Chat tab, for the rest of the session when the organization's configuration server was unreachable at launch. It now retries in the background and recovers.",
-    "修复了组织配置服务器在启动时无法访问，导致应用在会话剩余时间内失去管理员启用的功能（例如聊天标签页）的问题。现在它会在后台重试并恢复。"
+    "修复了组织配置服务器在启动时无法访问，导致应用在会话剩余时间内失去管理员启用的功能（例如对话标签页）的问题。现在它会在后台重试并恢复。"
   ],
   [
     "Fixed the app not starting automatically at login on Windows.",
@@ -7957,11 +7957,11 @@
   ],
   [
     "Fixed the chat showing an error screen instead of the conversation when Claude created or linked a file whose name contains a percent sign.",
-    "修复了当 Claude 创建或链接了文件名含百分号的文件时，聊天显示错误屏幕而不是对话的问题。"
+    "修复了当 Claude 创建或链接了文件名含百分号的文件时，对话显示错误屏幕而不是对话的问题。"
   ],
   [
     "Fixed the chat window freezing and not updating while Claude uses your computer.",
-    "修复了 Claude 使用你的电脑时聊天窗口卡死且不更新的问题。"
+    "修复了 Claude 使用你的电脑时对话窗口卡死且不更新的问题。"
   ],
   [
     "Fixed the Code tab home's usage stats reporting a favorite model, per-model breakdown, and activity from other Claude Code history on the same machine instead of this deployment's own sessions.",
@@ -7973,7 +7973,7 @@
   ],
   [
     "Fixed the Code tab's agent detection, output styles, and other desktop features sometimes needing you to sign in to your Claude account again after a single network or server error while that sign-in was being renewed.",
-    "修复了在续期登录期间出现单次网络或服务器错误后，“代码”标签页的智能体检测、输出风格及其他桌面功能有时需要你重新登录 Claude 账号的问题。"
+    "修复了在续期登录期间出现单次网络或服务器错误后，“代码”标签页的智能体检测、输出风格及其他桌面功能有时需要你重新登录 Claude 账户的问题。"
   ],
   [
     "Fixed the computer-use permission prompts in Cowork and Claude Code sessions accepting a keyboard shortcut aimed at the message box or another surface, and added a brief delay so a send keystroke that lands just as the prompt appears cannot approve it.",
@@ -8001,7 +8001,7 @@
   ],
   [
     "Fixed the dictation microphone button disappearing from the chat composer once a message had text, an attached file, or a quoted reply.",
-    "修复了消息中有文字、附件或引用回复后，聊天输入框中的听写麦克风按钮消失的问题。"
+    "修复了消息中有文字、附件或引用回复后，对话输入框中的听写麦克风按钮消失的问题。"
   ],
   [
     "Fixed the document editor sometimes attributing your own typing to Claude while autosaving.",
@@ -8045,7 +8045,7 @@
   ],
   [
     "Fixed the model picker reverting to the standard-context variant in new sessions, after relaunch, and when switching between Chat and Cowork once the 1M-context variant had been chosen.",
-    "修复了一旦选择了 1M 上下文变体，模型选择器在新会话中、重新启动后以及在聊天和 Cowork 之间切换时又恢复为标准上下文变体的问题。"
+    "修复了一旦选择了 1M 上下文变体，模型选择器在新会话中、重新启动后以及在对话和 Cowork 之间切换时又恢复为标准上下文变体的问题。"
   ],
   [
     "Fixed the new-task screen still offering a model an organization admin had turned off, which made the new task fail.",
@@ -8077,7 +8077,7 @@
   ],
   [
     "Fixed the side chat answering once and then failing with an authentication error for the rest of a long session.",
-    "修复了侧边聊天回答一次后，在长会话的剩余时间内因认证错误而失败的问题。"
+    "修复了侧边对话回答一次后，在长会话的剩余时间内因认证错误而失败的问题。"
   ],
   [
     "Fixed the sidebar project + button opening an empty prompt (or pointing at github.com) for GitHub Enterprise repositories.",
@@ -8085,7 +8085,7 @@
   ],
   [
     "Fixed the slash-command menu opening behind the side chat panel.",
-    "修复了斜杠命令菜单在侧边聊天面板后方打开的问题。"
+    "修复了斜杠命令菜单在侧边对话面板后方打开的问题。"
   ],
   [
     "Fixed the source-branch picker showing nothing for SSH sessions with worktree enabled.",
@@ -8113,7 +8113,7 @@
   ],
   [
     "Fixed two causes of repeated requests to sign in again: a brief network interruption no longer signs the Code tab out while Chat stays signed in, and a sign-in renewal is no longer thrown away when the server's answer arrives just after a 30-second limit.",
-    "修复了导致反复要求重新登录的两个原因：短暂的网络中断不再导致“代码”标签页退出登录而聊天仍保持登录；服务器的应答恰好在 30 秒限制之后到达时，登录续期也不再被丢弃。"
+    "修复了导致反复要求重新登录的两个原因：短暂的网络中断不再导致“代码”标签页退出登录而对话仍保持登录；服务器的应答恰好在 30 秒限制之后到达时，登录续期也不再被丢弃。"
   ],
   [
     "Fixed two model picker descriptions showing in English when the app is set to another language.",
@@ -8661,7 +8661,7 @@
   ],
   [
     "It was answered in the chat or timed out. Open the chat to check.",
-    "该请求已在聊天中得到回复或已超时。请打开聊天查看。"
+    "该请求已在对话中得到回复或已超时。请打开对话查看。"
   ],
   [
     "Italian Codice Fiscale number",
@@ -8841,7 +8841,7 @@
   ],
   [
     "Login with your chat account instead",
-    "改用你的聊天账号登录"
+    "改用你的对话账户登录"
   ],
   [
     "Look up customers, charges, invoices, and subscriptions. Claude can answer billing questions and trace a payment through its lifecycle.",
@@ -9121,7 +9121,7 @@
   ],
   [
     "No data for this message. To capture cache performance, send a new message from your main Anthropic work account in the Raven org while on preview (staging or prod).",
-    "此消息没有数据。若要采集缓存性能，请在 preview（staging 或 prod）环境下，使用你在 Raven 组织中的 Anthropic 主工作账号发送一条新消息。"
+    "此消息没有数据。若要采集缓存性能，请在 preview（staging 或 prod）环境下，使用你在 Raven 组织中的 Anthropic 主工作账户发送一条新消息。"
   ],
   [
     "No matching presets",
@@ -9269,7 +9269,7 @@
   ],
   [
     "Open the chat to check. Answer there if Claude is still waiting.",
-    "请打开聊天查看。如果 Claude 仍在等待，请在那里回复。"
+    "请打开对话查看。如果 Claude 仍在等待，请在那里回复。"
   ],
   [
     "Opens the docs and decks linked to the invite",
@@ -9613,23 +9613,23 @@
   ],
   [
     "Remote Control host exited (host_exit)",
-    "远程控制主机已退出（host_exit）"
+    "Remote Control 主机已退出（host_exit）"
   ],
   [
     "Remote Control host never connected (never_connected)",
-    "远程控制主机从未连接（never_connected）"
+    "Remote Control 主机从未连接（never_connected）"
   ],
   [
     "Remote Control host signed in to a different account (owner_changed)",
-    "远程控制主机登录了其他账户（owner_changed）"
+    "Remote Control 主机登录了其他账户（owner_changed）"
   ],
   [
     "Remote Control host unreachable (computer_unreachable)",
-    "远程控制主机无法连接（computer_unreachable）"
+    "Remote Control 主机无法连接（computer_unreachable）"
   ],
   [
     "Remote Control turned off on host (remote_control_disabled)",
-    "主机上的远程控制已关闭（remote_control_disabled）"
+    "主机上的Remote Control已关闭（remote_control_disabled）"
   ],
   [
     "Remove this tax ID?",
@@ -10453,7 +10453,7 @@
   ],
   [
     "The member's account UUID, as returned by search_organization_members.",
-    "成员的账号 UUID，由 search_organization_members 返回。"
+    "成员的账户 UUID，由 search_organization_members 返回。"
   ],
   [
     "The member's account UUID: member_uuid from search_organization_members or requester_uuid from list_pending_admin_requests.",
@@ -10625,11 +10625,11 @@
   ],
   [
     "This chat is too long to continue, and compacting it automatically didn’t help. Start a new chat.",
-    "此聊天过长，无法继续，自动压缩也未能解决。请开始新的聊天。"
+    "此对话过长，无法继续，自动压缩也未能解决。请开始新的对话。"
   ],
   [
     "This chat is too long to continue, and compacting it automatically didn’t help. You can try compacting again, rewind to an earlier point, or start a new chat.",
-    "此聊天过长，无法继续，自动压缩也未能解决。你可以再次尝试压缩、回退到更早的位置，或开始新的聊天。"
+    "此对话过长，无法继续，自动压缩也未能解决。你可以再次尝试压缩、回退到更早的位置，或开始新的对话。"
   ],
   [
     "This folder uses a different permission mode, so your message wasn’t sent. Check the mode, then send again.",
@@ -11449,7 +11449,7 @@
   ],
   [
     "You can't answer this from this browser. Open the chat to respond.",
-    "你无法在此浏览器中回复。请打开聊天进行回复。"
+    "你无法在此浏览器中回复。请打开对话进行回复。"
   ],
   [
     "You don't have permission to submit. Ask an org admin to submit this MCP server.",
@@ -11609,7 +11609,7 @@
   ],
   [
     "Verify each new device before it can connect to Claude on your computer remotely — applies to Claude Code Remote Control and Cowork.",
-    "每台新设备远程连接你计算机上的 Claude 之前都需要先验证——适用于 Claude Code 远程控制和 Cowork。"
+    "每台新设备远程连接你计算机上的 Claude 之前都需要先验证——适用于 Claude Code Remote Control 和 Cowork。"
   ],
   [
     "When you trust a folder on this device, you allow Claude to use it and the folders inside it. Trusting a folder doesn’t add it to new tasks. When you add one to a task, you may be asked to allow it again.",
@@ -12305,11 +12305,11 @@
   ],
   [
     "This embed’s content is written by Claude — ask Claude in chat to change it.",
-    "此嵌入内容由 Claude 编写——如需修改，请在聊天中让 Claude 修改。"
+    "此嵌入内容由 Claude 编写——如需修改，请在对话中让 Claude 修改。"
   ],
   [
     "This embed's content is written by Claude — ask Claude in chat to change it.",
-    "此嵌入内容由 Claude 编写——如需修改，请在聊天中让 Claude 修改。"
+    "此嵌入内容由 Claude 编写——如需修改，请在对话中让 Claude 修改。"
   ],
   [
     "Detach from the text style",
@@ -12673,7 +12673,7 @@
   ],
   [
     "Pop out chat",
-    "在新窗口打开聊天"
+    "在新窗口打开对话"
   ],
   [
     "Share. Only you",
@@ -13833,7 +13833,7 @@
   ],
   [
     "See budget futures side by side, in chat with Claude",
-    "在与 Claude 的聊天中并排比较不同预算方案"
+    "在与 Claude 的对话中并排比较不同预算方案"
   ],
   [
     "Sign in to Claude, Anthropic's AI assistant for problem solvers.",
@@ -14009,7 +14009,7 @@
   ],
   [
     "Work through grant options in chat",
-    "在聊天中梳理资助方案"
+    "在对话中梳理资助方案"
   ],
   [
     "Workflow improvement planner",
@@ -14709,7 +14709,7 @@
   ],
   [
     "Artifact preview iframe origin",
-    "Artifact预览 iframe 来源"
+    "Artifact 预览 iframe 来源"
   ],
   [
     "Workforce Identity sign-in flow",
@@ -14889,7 +14889,7 @@
   ],
   [
     "Claude Desktop 1.49585.0 or later on every device, then remove the key",
-    "每台设备都升级到 Claude 桌面版 1.49585.0 或更高版本后，再移除该键"
+    "每台设备都升级到 Claude Desktop 1.49585.0 或更高版本后，再移除该键"
   ],
   [
     "Deprecated name for the choice of sign-in window on the person's computer",
@@ -15233,7 +15233,7 @@
   ],
   [
     "Configures a Chat session's local sandbox, and no Chat session can start on a self-hosted install",
-    "配置 Chat 会话的本地沙箱，而自托管安装上无法启动任何 Chat 会话"
+    "配置 Chat 会话的本地沙盒，而自托管安装上无法启动任何 Chat 会话"
   ],
   [
     "Shapes Desktop's sign-in screen and configuration source, settled before Desktop reaches the host",
@@ -15521,7 +15521,7 @@
   ],
   [
     "Chat, Cowork and Code are all turned off in this configuration, so Claude Desktop has nothing to open. An administrator needs to turn on Cowork or Code (or Chat, except on a self-hosted install, where Chat cannot run).",
-    "此配置中 Chat、Cowork 与 Code 均已关闭，Claude 桌面版没有可打开的界面。需由管理员开启 Cowork 或 Code（或 Chat；但在自托管安装中 Chat 无法运行）。"
+    "此配置中 Chat、Cowork 与 Code 均已关闭，Claude Desktop 没有可打开的界面。需由管理员开启 Cowork 或 Code（或 Chat；但在自托管安装中 Chat 无法运行）。"
   ],
   [
     "If unset, the app uses the organization of your Anthropic sign-in, where the connection has one. Otherwise, telemetry is tagged with a value the app derives from your connection settings. Where it cannot derive one, telemetry is tagged with a placeholder UUID shared with other unconfigured deployments. In the last two cases, local data is stored under the placeholder. **Changing this value orphans data** stored under the previous value (sessions, skills, plugins).",
@@ -15565,7 +15565,7 @@
   ],
   [
     "When safeguards flag a message, automatically switch to a different model to keep going. When off, the chat or session pauses instead. Applies to chats, Cowork, and Claude Code cloud sessions.",
-    "当安全防护机制标记消息时，自动切换到其他模型以继续。关闭时，聊天或会话会暂停。适用于聊天、Cowork 和 Claude Code 云端会话。"
+    "当安全防护机制标记消息时，自动切换到其他模型以继续。关闭时，对话或会话会暂停。适用于对话、Cowork 和 Claude Code 云端会话。"
   ],
   [
     "Enable export for import on another device",
@@ -15745,7 +15745,7 @@
   ],
   [
     "Of the user's files, the sandbox can read only those attached to the conversation and folders added to the chat's project through the app (read-only).\\n\\nCommands reach the hosts in `coworkEgressAllowedHosts`, and none if that list is unset or empty. Plugin CLIs can always reach the hosts that their plugin declares.\\n\\nCommands run without an approval prompt. So they can upload anything the sandbox can read to a listed host, and run what they download from one. To have Claude ask before each command, set `Bash` to `ask` in `builtinToolPolicy`, which also applies to Cowork and Code.",
-    "在用户的文件中，沙箱仅可读取附加到对话中的文件以及通过应用添加到聊天项目的文件夹（只读）。\\n\\n命令可以访问 `coworkEgressAllowedHosts` 中的主机，如果该列表未设置或为空则无法访问任何主机。插件 CLI 始终可以访问其插件声明的主机。\\n\\n命令执行无需审批提示。因此命令可以将沙箱可读的任何内容上传到列表中的主机，并运行从中下载的内容。若要让 Claude 在执行每条命令前询问，请在 `builtinToolPolicy` 中将 `Bash` 设为 `ask`，此设置同样适用于 Cowork 和 Code。"
+    "在用户的文件中，沙盒仅可读取附加到对话中的文件以及通过应用添加到对话项目的文件夹（只读）。\\n\\n命令可以访问 `coworkEgressAllowedHosts` 中的主机，如果该列表未设置或为空则无法访问任何主机。插件 CLI 始终可以访问其插件声明的主机。\\n\\n命令执行无需审批提示。因此命令可以将沙盒可读的任何内容上传到列表中的主机，并运行从中下载的内容。若要让 Claude 在执行每条命令前询问，请在 `builtinToolPolicy` 中将 `Bash` 设为 `ask`，此设置同样适用于 Cowork 和 Code。"
   ],
   [
     "\\`standard\\` turns on Unified Claude. \\`off\\` turns Chat and Cowork off, which leaves only Code, or nothing where Code is off. \\`isClaudeCodeForDesktopEnabled\\` still decides Code. Under \\`standard\\`, if you use \\`chatSessionRetentionDays\\`, set \\`coworkSessionRetentionDays\\` as well: it covers new conversations that are Cowork tasks.\\n\\n**Unset:** the three settings that this key replaces decide until ${Tr(Cr)} (${Ar}). Current versions of the app started after that read an unset key as \\`${_s.value}\\`, whatever those three say. Cowork is then on even where \\`${_s.toggles.cowork}\\` is \\`false\\`.\\n\\nA non-empty value that the app does not recognize, such as \\`Standard\\`, is read as \\`off\\`.",
@@ -15945,11 +15945,11 @@
   ],
   [
     "Desktop checks this list inside the distro for a WSL session that starts under it. `~` also means the distro user's home. The session needs both bubblewrap and socat there to start. Shell commands can read the Windows drives under `/mnt`. To hide them, apart from listed `/mnt` folders, set `blockReadsOutsideWorkingDirectories`. Users can re-open them. Claude Code's server-managed settings, managed settings in the distro or a Windows policy with `wslInheritsWindowsSettings` replace Desktop's session settings. A session can then run with no sandbox, with or without those programs. Shell commands can read the drives and write outside the list, with no prompt in Auto or bypass mode. If the one in force sets `parentSettingsBehavior` to `merge`, those settings stay, but it can undo them.",
-    "Desktop 会在发行版内部针对在其下启动的 WSL 会话检查此列表。`~` 同样代表发行版用户的主目录。会话需要其内部同时安装 bubblewrap 和 socat 才能启动。Shell 命令可以读取 `/mnt` 下的 Windows 盘符。若要隐藏它们（列出的 `/mnt` 文件夹除外），请设置 `blockReadsOutsideWorkingDirectories`。用户可以重新打开它们。Claude Code 的服务器托管设置、发行版内部的托管设置或带有 `wslInheritsWindowsSettings` 的 Windows 策略会替换 Desktop 的会话设置。随后会话可能会在没有沙箱的情况下运行，无论是否包含这些程序。Shell 命令可以读取驱动器并在列表外部写入，在自动或绕过模式下无需提示。若生效的设置将 `parentSettingsBehavior` 设为 `merge`，这些设置将被保留但可能被其撤销。"
+    "Desktop 会在发行版内部针对在其下启动的 WSL 会话检查此列表。`~` 同样代表发行版用户的主目录。会话需要其内部同时安装 bubblewrap 和 socat 才能启动。Shell 命令可以读取 `/mnt` 下的 Windows 盘符。若要隐藏它们（列出的 `/mnt` 文件夹除外），请设置 `blockReadsOutsideWorkingDirectories`。用户可以重新打开它们。Claude Code 的服务器托管设置、发行版内部的托管设置或带有 `wslInheritsWindowsSettings` 的 Windows 策略会替换 Desktop 的会话设置。随后会话可能会在没有沙盒的情况下运行，无论是否包含这些程序。Shell 命令可以读取驱动器并在列表外部写入，在自动或绕过模式下无需提示。若生效的设置将 `parentSettingsBehavior` 设为 `merge`，这些设置将被保留但可能被其撤销。"
   ],
   [
     "- **Code on the device:** Claude's file tools cannot change the folder. Shell commands still can.\\n- **Code over SSH:** the same, but shell commands are partly limited where Claude Code's sandbox runs on the host. Nothing is enforced on Windows hosts.\\n\\nIn Code, a device or SSH host with Claude Code managed settings enforces nothing, unless they set `parentSettingsBehavior` to `merge`. Where a folder must not change, use the operating system's permissions. A read-only folder that holds Claude's own data, such as the home folder, is enforced in Cowork only.",
-    "- **设备上的 Code：** Claude 的文件工具无法更改该文件夹。Shell 命令仍可更改。\\n- **通过 SSH 运行的 Code：** 类似，但当主机上运行 Claude Code 沙箱时，Shell 命令会受到部分限制。在 Windows 主机上不强制执行任何限制。\\n\\n在 Code 中，带有 Claude Code 托管设置的设备或 SSH 主机不会强制执行任何限制，除非它们将 `parentSettingsBehavior` 设为 `merge`。若某文件夹绝对不能更改，请利用操作系统的文件权限。包含 Claude 自身数据（如主目录）的只读文件夹仅在 Cowork 中强制执行。"
+    "- **设备上的 Code：** Claude 的文件工具无法更改该文件夹。Shell 命令仍可更改。\\n- **通过 SSH 运行的 Code：** 类似，但当主机上运行 Claude Code 沙盒时，Shell 命令会受到部分限制。在 Windows 主机上不强制执行任何限制。\\n\\n在 Code 中，带有 Claude Code 托管设置的设备或 SSH 主机不会强制执行任何限制，除非它们将 `parentSettingsBehavior` 设为 `merge`。若某文件夹绝对不能更改，请利用操作系统的文件权限。包含 Claude 自身数据（如主目录）的只读文件夹仅在 Cowork 中强制执行。"
   ],
   [
     "Skills already on the device stay usable. Plugins from your organization and bundled skills are not affected. To turn off bundled skills, use `disableBundledSkills`.",
@@ -15985,11 +15985,11 @@
   ],
   [
     "When off, another app's window that a user mentions with @ in a chat also comes without its picture.\\n\\nNot covered: screenshots that users take with the operating system's own tools and paste in, and pictures that Claude takes of its own content. A local MCP server or desktop extension can still capture the screen (`isLocalDevMcpEnabled`, `isDesktopExtensionEnabled`).",
-    "关闭时，用户在聊天中使用 @ 提及的另一应用的窗口也不会随附其截图。\\n\\n不涵盖：用户使用操作系统自身工具截取并粘贴的截图，以及 Claude 对自身内容截取的图片。本地 MCP 服务器或桌面扩展仍可截取屏幕（参见 `isLocalDevMcpEnabled`、`isDesktopExtensionEnabled`）。"
+    "关闭时，用户在对话中使用 @ 提及的另一应用的窗口也不会随附其截图。\\n\\n不涵盖：用户使用操作系统自身工具截取并粘贴的截图，以及 Claude 对自身内容截取的图片。本地 MCP 服务器或桌面扩展仍可截取屏幕（参见 `isLocalDevMcpEnabled`、`isDesktopExtensionEnabled`）。"
   ],
   [
     "Off applies even where the Accessibility permission is already granted. Another app's window that a user mentions with @ in a chat then also comes without its file. Not covered: Claude's other uses of that permission, and files that users attach themselves.",
-    "即使已授予辅助功能权限，关闭选项依然生效。用户在聊天中使用 @ 提及的另一应用的窗口随后也不会随附其文件。不涵盖：Claude 对该权限的其他用途，以及用户自行附加的文件。"
+    "即使已授予辅助功能权限，关闭选项依然生效。用户在对话中使用 @ 提及的另一应用的窗口随后也不会随附其文件。不涵盖：Claude 对该权限的其他用途，以及用户自行附加的文件。"
   ],
   [
     "Entries use the same tool names and rules as \\`disabledBuiltinTools\\`, with the same limits. Command rules are not a security boundary, and \\`Bash(\\u2026)\\` rules do not cover \\`PowerShell\\`.\\n\\n\\`ask\\` also turns off the user's saved \\u201Calways allow\\u201D choices for that tool. A scheduled task in Cowork waits at the prompt.\\n\\n**Rules such as \\`Bash(curl *)\\`:** ${$n} A tool name such as \\`Bash\\` still applies. Update all devices first: an older version drops these rules, so the tool runs without a prompt.\\n\\nAn unusable entry is dropped and recorded as a configuration error.",
@@ -16009,15 +16009,15 @@
   ],
   [
     "Claude can read and write in every listed folder unless its \\`mode\\` is \\`ro\\`. An empty list allows none.\\n\\n- **Paths:** \\`~\\` and these variables expand per user: \\`%OneDrive%\\`, \\`%OneDriveCommercial%\\`, \\`%OneDriveConsumer%\\`, \\`%APPDATA%\\`, \\`%LOCALAPPDATA%\\`, \\`%USERNAME%\\`, \\`%XDG_DOCUMENTS_DIR%\\`. An entry with any other variable, or an unset one, adds no folder.\\n- **Code shell commands:** this key turns on Claude Code's sandbox on macOS, and on Linux and WSL2 where bubblewrap and socat work. There, most writes outside the list are refused, and most reads are not. Elsewhere, Windows included, only Claude's file tools follow the list. ${$n}\\n\\nDo not list a home folder: it holds SSH keys and shell start-up files.",
-    "Claude 可以在列出的每个文件夹中读取和写入，除非其 \\`mode\\` 设为 \\`ro\\`。空列表不允许访问任何文件夹。\\n\\n- **路径：** \\`~\\` 以及这些环境变量会按用户展开：\\`%OneDrive%\\`、\\`%OneDriveCommercial%\\`、\\`%OneDriveConsumer%\\`、\\`%APPDATA%\\`、\\`%LOCALAPPDATA%\\`、\\`%USERNAME%\\`、\\`%XDG_DOCUMENTS_DIR%\\`。包含其他变量或未设置变量的条目不会添加任何文件夹。\\n- **Code Shell 命令：** 此键在 macOS 以及支持 bubblewrap 和 socat 的 Linux 和 WSL2 上开启 Claude Code 沙箱。在这些环境中，列表之外的大多数写入都会被拒绝，而大多数读取则不会被拒绝。在其他环境中（包括 Windows），仅 Claude 的文件工具遵循此列表。${$n}\\n\\n切勿列出主目录：它包含 SSH 密钥和 Shell 启动配置文件。"
+    "Claude 可以在列出的每个文件夹中读取和写入，除非其 \\`mode\\` 设为 \\`ro\\`。空列表不允许访问任何文件夹。\\n\\n- **路径：** \\`~\\` 以及这些环境变量会按用户展开：\\`%OneDrive%\\`、\\`%OneDriveCommercial%\\`、\\`%OneDriveConsumer%\\`、\\`%APPDATA%\\`、\\`%LOCALAPPDATA%\\`、\\`%USERNAME%\\`、\\`%XDG_DOCUMENTS_DIR%\\`。包含其他变量或未设置变量的条目不会添加任何文件夹。\\n- **Code Shell 命令：** 此键在 macOS 以及支持 bubblewrap 和 socat 的 Linux 和 WSL2 上开启 Claude Code 沙盒。在这些环境中，列表之外的大多数写入都会被拒绝，而大多数读取则不会被拒绝。在其他环境中（包括 Windows），仅 Claude 的文件工具遵循此列表。${$n}\\n\\n切勿列出主目录：它包含 SSH 密钥和 Shell 启动配置文件。"
   ],
   [
     "- **File tools** refuse most reads outside the session folder and any \\`allowedWorkspaceFolders\\`, in every permission mode.\\n- **Shell commands:** where Claude Code's sandbox runs (see \\`allowedWorkspaceFolders\\`), most reads in the home folder and other user folders are refused. Elsewhere such reads ask for approval.\\n- **Users** can re-open folders, even their whole home folder, in their own Claude Code settings.\\n\\nThe user's git configuration files stay readable, and they can hold credentials. If the app cannot download its Claude Code, sessions may run on an older copy without this block.\\n\\n${$n}",
-    "- **文件工具** 在每种权限模式下均拒绝大多数会话文件夹及任何 \\`allowedWorkspaceFolders\\` 之外的读取。\\n- **Shell 命令：** 在运行 Claude Code 沙箱的环境中（参见 \\`allowedWorkspaceFolders\\`），主目录及其他用户文件夹中的大多数读取都会被拒绝。在其他环境中，此类读取会请求用户批准。\\n- **用户** 可以在其自身的 Claude Code 设置中重新打开文件夹（甚至是整个主目录）。\\n\\n用户的 Git 配置文件保持可读，并且可能包含凭据。如果应用无法下载其 Claude Code，会话可能会在没有此阻止机制的旧副本上运行。\\n\\n${$n}"
+    "- **文件工具** 在每种权限模式下均拒绝大多数会话文件夹及任何 \\`allowedWorkspaceFolders\\` 之外的读取。\\n- **Shell 命令：** 在运行 Claude Code 沙盒的环境中（参见 \\`allowedWorkspaceFolders\\`），主目录及其他用户文件夹中的大多数读取都会被拒绝。在其他环境中，此类读取会请求用户批准。\\n- **用户** 可以在其自身的 Claude Code 设置中重新打开文件夹（甚至是整个主目录）。\\n\\n用户的 Git 配置文件保持可读，并且可能包含凭据。如果应用无法下载其 Claude Code，会话可能会在没有此阻止机制的旧副本上运行。\\n\\n${$n}"
   ],
   [
     "MDM profile only. Only a machine-wide `false` (`HKLM`) allows WSL sessions on a device with any managed configuration.\\n\\nFor a WSL session that starts under `allowedWorkspaceFolders`, Desktop checks it inside the distro, so `~` also means the distro user's home. The session needs both bubblewrap and socat there to start. Shell commands can read the Windows drives under `/mnt`. `blockReadsOutsideWorkingDirectories` hides them, apart from listed `/mnt` folders. Users can re-open them. Claude Code's server-managed settings, among others, can take away that read limit and the sandbox: see the list's Path help.",
-    "仅限 MDM 配置文件。在具有托管配置的设备上，仅全机范围的 `false`（`HKLM`）才允许 WSL 会话。\\n\\n对于在 `allowedWorkspaceFolders` 下启动的 WSL 会话，Desktop 会在发行版内部进行检查，因此 `~` 也代表发行版用户的主目录。会话需要其内部同时安装 bubblewrap 和 socat 才能启动。Shell 命令可以读取 `/mnt` 下的 Windows 驱动器盘符。`blockReadsOutsideWorkingDirectories` 可隐藏它们（列出的 `/mnt` 文件夹除外）。用户可以重新打开它们。Claude Code 的服务器托管设置等可能会移除该读取限制和沙箱：参见列表中的路径说明。"
+    "仅限 MDM 配置文件。在具有托管配置的设备上，仅全机范围的 `false`（`HKLM`）才允许 WSL 会话。\\n\\n对于在 `allowedWorkspaceFolders` 下启动的 WSL 会话，Desktop 会在发行版内部进行检查，因此 `~` 也代表发行版用户的主目录。会话需要其内部同时安装 bubblewrap 和 socat 才能启动。Shell 命令可以读取 `/mnt` 下的 Windows 驱动器盘符。`blockReadsOutsideWorkingDirectories` 可隐藏它们（列出的 `/mnt` 文件夹除外）。用户可以重新打开它们。Claude Code 的服务器托管设置等可能会移除该读取限制和沙盒：参见列表中的路径说明。"
   ],
   [
     "The launcher comes from the device's managed settings, not server-managed settings. SSH sessions to Linux or macOS hosts use the one in the host's managed-settings files.\n\n- **Credentials:** the app passes the launcher no inference credential. The launcher must supply one, such as \\`ANTHROPIC_AUTH_TOKEN\\`, or every reply fails.\n- **Not used:** on Windows for sessions on the device, in WSL, in Cowork, and for the connection test and title generation.\n\nTo stop users bypassing the launcher, set this key in your MDM profile, with \\`disableDeploymentModeChooser\\` if that profile sets more than app-behavior keys.",
@@ -16029,7 +16029,7 @@
   ],
   [
     "Does not cover web search, model requests or MCP servers.\\n\\n- **Entries:** a hostname, a wildcard (\\`*.corp.com\\`, subdomains only) or \\`*\\` for all.\\n- **Ports:** an entry other than \\`*\\` can end in \\`:port\\`, which only Code ignores. Update all devices first: older versions then block every host in Cowork's shell.\\n- **Plugins:** command-line tools also reach hosts their plugin declares.\\n- **Built-in browser:** a list other than \\`*\\`, even an empty one, limits Claude's browsing.\\n- **Code:** a list other than \\`*\\` locks Claude Code's sandbox on, for shell commands only, where it runs (see \\`allowedWorkspaceFolders\\`). So does an unset list, except where a local file is the only configuration and \\`blockReadsOutsideWorkingDirectories\\` is off. ${$n}",
-    "不涵盖网络搜索、模型请求或 MCP 服务器。\\n\\n- **条目：** 主机名、通配符（\\`*.corp.com\\`，仅限子网域）或 \\`*\\`（全部）。\\n- **端口：** 除 \\`*\\` 以外的条目可以以 \\`:port\\` 结尾，仅 Code 会忽略端口。请先更新所有设备：较旧版本会阻止 Cowork 的 Shell 中的所有主机。\\n- **插件：** 命令行工具也可以访问其插件所声明的主机。\\n- **内置浏览器：** 除 \\`*\\` 以外的列表（即便是空列表）都会限制 Claude 的网页浏览。\\n- **Code：** 任何非 \\`*\\` 列表都会强制锁定 Claude Code 的沙箱（仅限 Shell 命令，在其运行的位置，参见 \\`allowedWorkspaceFolders\\`）。未设置的列表也是如此，除非本地文件是唯一配置且 \\`blockReadsOutsideWorkingDirectories\\` 处于关闭状态。${$n}"
+    "不涵盖网络搜索、模型请求或 MCP 服务器。\\n\\n- **条目：** 主机名、通配符（\\`*.corp.com\\`，仅限子网域）或 \\`*\\`（全部）。\\n- **端口：** 除 \\`*\\` 以外的条目可以以 \\`:port\\` 结尾，仅 Code 会忽略端口。请先更新所有设备：较旧版本会阻止 Cowork 的 Shell 中的所有主机。\\n- **插件：** 命令行工具也可以访问其插件所声明的主机。\\n- **内置浏览器：** 除 \\`*\\` 以外的列表（即便是空列表）都会限制 Claude 的网页浏览。\\n- **Code：** 任何非 \\`*\\` 列表都会强制锁定 Claude Code 的沙盒（仅限 Shell 命令，在其运行的位置，参见 \\`allowedWorkspaceFolders\\`）。未设置的列表也是如此，除非本地文件是唯一配置且 \\`blockReadsOutsideWorkingDirectories\\` 处于关闭状态。${$n}"
   ],
   [
     "This sets a route. It is not a network access control. If the proxy is unreachable, requests fail instead of connecting directly.\n\n**Not sent through this proxy:** Cowork's workspace VM on Linux, credential and header helper scripts, update downloads, the OS identity broker and the system browser.\n\nSOCKS proxies and embedded credentials (\\`user:pass@\\`) are rejected.",
@@ -16137,7 +16137,7 @@
   ],
   [
     "A Git marketplace needs a full commit SHA as its `ref`. A `url` marketplace needs `manifestSha256`, and the archive\\u2019s `sha256` in its `marketplace.json`, unless your gateway\\u2019s or bootstrap server\\u2019s origin serves it. Without them a plugin is not offered. One kept in another repository never is.",
-    "Git 市场需要完整的提交 SHA 作为其 `ref`。`url` 市场需要 `manifestSha256`，以及存档在其 `marketplace.json` 中的 `sha256`，除非该存档由你的网关或 bootstrap 服务器的源站提供。缺少这些信息时，不会提供插件。保存在其他仓库中的插件则永远不会被提供。"
+    "Git 市场需要完整的提交 SHA 作为其 `ref`。`url` 市场需要 `manifestSha256`，以及归档在其 `marketplace.json` 中的 `sha256`，除非该归档由你的网关或 bootstrap 服务器的源站提供。缺少这些信息时，不会提供插件。保存在其他仓库中的插件则永远不会被提供。"
   ],
   [
     "Off unless set to `true`. Set it in the session host's policy document: a value in an MDM profile has no effect. It does nothing until the session host is set up to accept the add-in's sign-in.\\n\\nThe add-in keeps its own copy of the conversation on the user's device. The session host's retention and tool rules do not cover that copy.",
@@ -16241,15 +16241,15 @@
   ],
   [
     "Applies only in third-party mode. Deletion can start soon after the app gets this configuration. Pinned sessions are not exempt. Opening an old chat or Cowork task without continuing it may not keep it.\n\nIt does not delete, for example:\n\n- a session while it is running or open on screen\n- another account's sessions, until that account signs in\n- Code sessions on an SSH host or in WSL\n- Cowork background tasks that the sidebar does not list\n- a Cowork task's live artifacts\n- Claude Code's prompt history, plans and shell snapshots\n\nA value that cannot be read as a whole number of days deletes nothing.\n\nTo keep some people's idle sessions, set all three periods to 3650 days in the configuration that sets their periods.",
-    "仅在第三方模式下适用。应用收到此配置后，删除可能很快就会开始。已固定的会话也不例外。在不继续使用的情况下打开旧的聊天或 Cowork 任务，可能无法保留它。\\n\\n例如，它不会删除：\\n\\n- 正在运行或在屏幕上打开的会话\\n- 其他账户的会话，直到该账户登录\\n- SSH 主机上或 WSL 中的 Code 会话\\n- 侧边栏未列出的 Cowork 后台任务\\n- Cowork 任务的实时 Artifacts\\n- Claude Code 的提示历史、计划和 shell 快照\\n\\n无法读取为整数天数的值不会删除任何内容。\\n\\n要保留某些人的空闲会话，请在设置其期限的配置中将全部三个期限设置为 3650 天。"
+    "仅在第三方模式下适用。应用收到此配置后，删除可能很快就会开始。已固定的会话也不例外。在不继续使用的情况下打开旧的对话或 Cowork 任务，可能无法保留它。\\n\\n例如，它不会删除：\\n\\n- 正在运行或在屏幕上打开的会话\\n- 其他账户的会话，直到该账户登录\\n- SSH 主机上或 WSL 中的 Code 会话\\n- 侧边栏未列出的 Cowork 后台任务\\n- Cowork 任务的实时 Artifacts\\n- Claude Code 的提示历史、计划和 shell 快照\\n\\n无法读取为整数天数的值不会删除任何内容。\\n\\n要保留某些人的空闲会话，请在设置其期限的配置中将全部三个期限设置为 3650 天。"
   ],
   [
     "- **File tools** refuse most reads outside the session folder and any \\`allowedWorkspaceFolders\\`, in every permission mode.\n- **Shell commands:** where Claude Code's sandbox runs (see \\`allowedWorkspaceFolders\\`), most reads in the home folder and other user folders are refused. Elsewhere, Claude Code asks for approval when it recognizes such a read. It cannot see what a running script or other program reads.\n- **Users** can re-open folders, even their whole home folder, in their own Claude Code settings.\n\nThe user's git configuration files stay readable, and they can hold credentials. If the app cannot download its Claude Code, sessions may run on an older copy without this block.\n\nClaude Code's own managed settings win by default.",
-    "- **文件工具** 在所有权限模式下都会拒绝会话文件夹以及任何 \\`allowedWorkspaceFolders\\` 之外的大多数读取。\\n- **Shell 命令：** 在 Claude Code 沙箱运行的位置（见 \\`allowedWorkspaceFolders\\`），主文件夹和其他用户文件夹中的大多数读取会被拒绝。在其他位置，Claude Code 识别出此类读取时会请求批准。它无法看到正在运行的脚本或其他程序读取了什么。\\n- **用户** 可以在自己的 Claude Code 设置中重新打开文件夹，甚至整个主文件夹。\\n\\n用户的 git 配置文件仍可读取，而其中可能存有凭据。如果应用无法下载其 Claude Code，会话可能会在没有此阻止措施的旧版本副本上运行。\\n\\nClaude Code 自身的托管设置默认优先。"
+    "- **文件工具** 在所有权限模式下都会拒绝会话文件夹以及任何 \\`allowedWorkspaceFolders\\` 之外的大多数读取。\\n- **Shell 命令：** 在 Claude Code 沙盒运行的位置（见 \\`allowedWorkspaceFolders\\`），主文件夹和其他用户文件夹中的大多数读取会被拒绝。在其他位置，Claude Code 识别出此类读取时会请求批准。它无法看到正在运行的脚本或其他程序读取了什么。\\n- **用户** 可以在自己的 Claude Code 设置中重新打开文件夹，甚至整个主文件夹。\\n\\n用户的 git 配置文件仍可读取，而其中可能存有凭据。如果应用无法下载其 Claude Code，会话可能会在没有此阻止措施的旧版本副本上运行。\\n\\nClaude Code 自身的托管设置默认优先。"
   ],
   [
     "Claude can read and write in every listed folder unless its `mode` is `ro`. An empty list allows none.\\n\\n- **Paths:** `~` and these variables expand per user: `%OneDrive%`, `%OneDriveCommercial%`, `%OneDriveConsumer%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%USERNAME%`, `%XDG_DOCUMENTS_DIR%`. An entry with any other variable, or an unset one, adds no folder.\\n- **Code shell commands:** this key turns on Claude Code's sandbox on macOS, and on Linux and WSL2 where bubblewrap and socat work. There, most writes outside the list are refused, and most reads are not. Elsewhere, Windows included, only Claude's file tools follow the list. Claude Code's own managed settings win by default.\\n\\nDo not list a home folder: it holds SSH keys and shell start-up files.",
-    "Claude 可以读取和写入每个列出的文件夹，除非其 `mode` 为 `ro`。空列表则不允许任何文件夹。\\n\\n- **路径：** `~` 和以下变量会按用户展开：`%OneDrive%`、`%OneDriveCommercial%`、`%OneDriveConsumer%`、`%APPDATA%`、`%LOCALAPPDATA%`、`%USERNAME%`、`%XDG_DOCUMENTS_DIR%`。包含其他任何变量或未设置变量的条目不会添加任何文件夹。\\n- **Code shell 命令：** 此键会在 macOS 上启用 Claude Code 的沙箱；在 Linux 和 WSL2 上，则在 bubblewrap 和 socat 可用时启用。在这些位置，列表之外的大多数写入会被拒绝，而大多数读取不会。在其他位置（包括 Windows），只有 Claude 的文件工具遵循此列表。Claude Code 自身的托管设置默认优先。\\n\\n不要列出主文件夹：其中包含 SSH 密钥和 shell 启动文件。"
+    "Claude 可以读取和写入每个列出的文件夹，除非其 `mode` 为 `ro`。空列表则不允许任何文件夹。\\n\\n- **路径：** `~` 和以下变量会按用户展开：`%OneDrive%`、`%OneDriveCommercial%`、`%OneDriveConsumer%`、`%APPDATA%`、`%LOCALAPPDATA%`、`%USERNAME%`、`%XDG_DOCUMENTS_DIR%`。包含其他任何变量或未设置变量的条目不会添加任何文件夹。\\n- **Code shell 命令：** 此键会在 macOS 上启用 Claude Code 的沙盒；在 Linux 和 WSL2 上，则在 bubblewrap 和 socat 可用时启用。在这些位置，列表之外的大多数写入会被拒绝，而大多数读取不会。在其他位置（包括 Windows），只有 Claude 的文件工具遵循此列表。Claude Code 自身的托管设置默认优先。\\n\\n不要列出主文件夹：其中包含 SSH 密钥和 shell 启动文件。"
   ],
   [
     "Entries use the `coworkEgressAllowedHosts` format: `host`, `host:port`, or `*.example.com` for its subdomains only. An IPv6 address goes in brackets, such as `[2001:db8::5]`, and a single-label name such as `intranet` is matched exactly. A bare `*` admits every site, as before this setting. A listed site, such as a TLS-inspecting proxy, gets the first matching certificate without asking. Other sites get none from these panes, which also make no background requests to a host you declared unless an entry names it. The app\\u2019s own windows and connections are unaffected. Only machine-wide device management can set it: a value from per-user Windows policy or the local configuration file is shown but not applied. A change applies at the next start.",
@@ -16261,7 +16261,7 @@
   ],
   [
     "Does not cover web search, model requests or MCP servers.\\n\\n- **Entries:** a hostname, a wildcard (`*.corp.com`, subdomains only) or `*` for all.\\n- **Ports:** an entry other than `*` can end in `:port`, which only Code ignores. Update all devices first: older versions then block every host in Cowork's shell.\\n- **Plugins:** command-line tools also reach hosts their plugin declares.\\n- **Built-in browser:** a list other than `*`, even an empty one, limits Claude's browsing.\\n- **Code:** a list other than `*` locks Claude Code's sandbox on, for shell commands only, where it runs (see `allowedWorkspaceFolders`). So does an unset list, except where a local file is the only configuration and `blockReadsOutsideWorkingDirectories` is off. Claude Code's own managed settings win by default.",
-    "不涵盖网页搜索、模型请求或 MCP 服务器。\\n\\n- **条目：** 一个主机名、一个通配符（`*.corp.com`，仅匹配子域），或表示全部的 `*`。\\n- **端口：** `*` 以外的条目可以以 `:port` 结尾，只有 Code 会忽略端口。请先更新所有设备，否则旧版本会阻止 Cowork shell 中的所有主机。\\n- **插件：** 命令行工具还可以访问其插件声明的主机。\\n- **内置浏览器：** 非 `*` 的列表（即使是空列表）会限制 Claude 的浏览。\\n- **Code：** 非 `*` 的列表会在 Claude Code 沙箱运行的位置（见 `allowedWorkspaceFolders`）强制开启沙箱，且仅对 shell 命令生效。未设置的列表也是如此，除非本地文件是唯一配置且 `blockReadsOutsideWorkingDirectories` 已关闭。Claude Code 自身的托管设置默认优先。"
+    "不涵盖网页搜索、模型请求或 MCP 服务器。\\n\\n- **条目：** 一个主机名、一个通配符（`*.corp.com`，仅匹配子域），或表示全部的 `*`。\\n- **端口：** `*` 以外的条目可以以 `:port` 结尾，只有 Code 会忽略端口。请先更新所有设备，否则旧版本会阻止 Cowork shell 中的所有主机。\\n- **插件：** 命令行工具还可以访问其插件声明的主机。\\n- **内置浏览器：** 非 `*` 的列表（即使是空列表）会限制 Claude 的浏览。\\n- **Code：** 非 `*` 的列表会在 Claude Code 沙盒运行的位置（见 `allowedWorkspaceFolders`）强制开启沙盒，且仅对 shell 命令生效。未设置的列表也是如此，除非本地文件是唯一配置且 `blockReadsOutsideWorkingDirectories` 已关闭。Claude Code 自身的托管设置默认优先。"
   ],
   [
     "Unset is off except in Admin Console organizations. Without the Admin Console, also set `deploymentOrganizationUuid`: only sessions stored before you set it are copied.\\n\\nMost copied Cowork and Chat sessions continue with no prompt to confirm. Without asking, it copies more, including:\\n\\n- Cowork memory, global instructions, Instructions for Claude and project descriptions, used at once, unreviewed.\\n- Folders connected to Cowork projects and sessions. Claude can read and change their files.\\n- Scheduled tasks, which run on schedule if they were on. A task in Auto or bypass permissions mode gets Auto mode if its tab then offers it (`autoModeEnabled`).\\n- Uploaded plugins, unless `userPluginUploadsEnabled` is off. They can run programs.\\n- Saved skills, unless `skillCreationEnabled` is off.",
@@ -16521,11 +16521,11 @@
   ],
   [
     "- **Code on the device:** Claude's file tools cannot change the folder. Shell commands can.\\n- **Code over SSH or in WSL:** the same, but shell commands are partly limited where Claude Code's sandbox runs there. Nothing is enforced on Windows hosts.\\n\\nIn Code, a device or SSH host with Claude Code managed settings limits only file tools, unless they set `parentSettingsBehavior` to `merge`. Where a folder must not change, use operating system permissions. A read-only folder that holds Claude's own data, such as the home folder, is enforced in Cowork only.",
-    "- **设备上的 Code：** Claude 的文件工具无法更改此文件夹。Shell 命令仍可更改。\\n- **通过 SSH 或在 WSL 中使用 Code：** 规则相同，但运行 Claude Code 沙箱时，Shell 命令会受到部分限制。Windows 主机不强制执行这些限制。\\n\\n在 Code 中，如果设备或 SSH 主机使用 Claude Code 托管设置，则只限制文件工具，除非这些设置将 `parentSettingsBehavior` 设为 `merge`。若必须防止文件夹被修改，请使用操作系统权限。若只读文件夹包含 Claude 自身的数据（如主目录），则只有 Cowork 会强制执行此限制。"
+    "- **设备上的 Code：** Claude 的文件工具无法更改此文件夹。Shell 命令仍可更改。\\n- **通过 SSH 或在 WSL 中使用 Code：** 规则相同，但运行 Claude Code 沙盒时，Shell 命令会受到部分限制。Windows 主机不强制执行这些限制。\\n\\n在 Code 中，如果设备或 SSH 主机使用 Claude Code 托管设置，则只限制文件工具，除非这些设置将 `parentSettingsBehavior` 设为 `merge`。若必须防止文件夹被修改，请使用操作系统权限。若只读文件夹包含 Claude 自身的数据（如主目录），则只有 Cowork 会强制执行此限制。"
   ],
   [
     "Use a [tool name](https://code.claude.com/docs/en/tools-reference) or [permission rule](https://code.claude.com/docs/en/permissions#permission-rule-syntax). Start full paths with `//`. A relative rule (`Read(**/.env)`) covers only a Code project folder. `Bash(\\u2026)` rules apply only in Code and not to `PowerShell`. Command rules aren't a security boundary.\\n\\nThe list doesn't stop all plugin code or hooks. It stops a hook's claude.ai connector call in Code, not Cowork or Chat.\\n\\nOnly Code's sandbox (`allowedWorkspaceFolders`) hides a denied folder from its shell: deny the full path. Still, keep secrets where users can't read them.",
-    "请使用[工具名称](https://code.claude.com/docs/en/tools-reference)或[权限规则](https://code.claude.com/docs/en/permissions#permission-rule-syntax)。完整路径以 `//` 开头。相对规则（`Read(**/.env)`）仅适用于 Code 项目文件夹。`Bash(…)` 规则仅在 Code 中生效，对 `PowerShell` 无效。命令规则并非安全边界。\\n\\n该列表无法阻止所有插件代码或钩子。它会阻止 Code 中的钩子调用 claude.ai 连接器，但在 Cowork 和 Chat 中不会。\\n\\n只有 Code 沙箱（`allowedWorkspaceFolders`）能让其 Shell 看不到被拒绝访问的文件夹，请在规则中填写完整路径。敏感信息仍应存放在用户无法读取的位置。"
+    "请使用[工具名称](https://code.claude.com/docs/en/tools-reference)或[权限规则](https://code.claude.com/docs/en/permissions#permission-rule-syntax)。完整路径以 `//` 开头。相对规则（`Read(**/.env)`）仅适用于 Code 项目文件夹。`Bash(…)` 规则仅在 Code 中生效，对 `PowerShell` 无效。命令规则并非安全边界。\\n\\n该列表无法阻止所有插件代码或钩子。它会阻止 Code 中的钩子调用 claude.ai 连接器，但在 Cowork 和 Chat 中不会。\\n\\n只有 Code 沙盒（`allowedWorkspaceFolders`）能让其 Shell 看不到被拒绝访问的文件夹，请在规则中填写完整路径。敏感信息仍应存放在用户无法读取的位置。"
   ],
   [
     "Unpacked extensions that are already installed keep working. An extension folder that someone copies into the app's extensions folder is not blocked. Packaged (`.mcpb`) extensions follow `isDesktopExtensionEnabled`, not this key.",
@@ -16541,11 +16541,11 @@
   ],
   [
     "Claude can read and write in each listed folder unless its `mode` is `ro`. An empty list allows none.\\n\\n- **Paths:** `~` and these expand per user: `%OneDrive%`, `%OneDriveCommercial%`, `%OneDriveConsumer%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%USERNAME%`, `%XDG_DOCUMENTS_DIR%`. Any other variable, or an unset one, adds no folder.\\n- **Code shell commands:** this key turns on Claude Code's sandbox on macOS, and on Linux and WSL2 where bubblewrap and socat work. There, most writes outside the list are refused, and most reads are not. Elsewhere, Windows included, only file tools follow the list. Claude Code managed settings usually win without `parentSettingsBehavior: merge`.\\n\\nDo not list a home folder: it holds SSH keys and shell start-up files.",
-    "Claude 可以读取和写入列出的每个文件夹，除非其 `mode` 为 `ro`。空列表表示不允许任何文件夹。\\n\\n- **路径：** `~` 和下列变量会按用户展开：`%OneDrive%`、`%OneDriveCommercial%`、`%OneDriveConsumer%`、`%APPDATA%`、`%LOCALAPPDATA%`、`%USERNAME%`、`%XDG_DOCUMENTS_DIR%`。其他变量或未设置的变量不会添加文件夹。\\n- **Code Shell 命令：** 此键会在 macOS 上开启 Claude Code 沙箱，也会在 bubblewrap 和 socat 可用的 Linux 和 WSL2 上开启沙箱。沙箱会拒绝列表之外的大多数写入，但允许大多数读取。在 Windows 等其他平台上，只有文件工具遵循该列表。若未设置 `parentSettingsBehavior: merge`，通常以 Claude Code 的托管设置为准。\\n\\n请勿将主目录加入列表，其中存有 SSH 密钥和 Shell 启动文件。"
+    "Claude 可以读取和写入列出的每个文件夹，除非其 `mode` 为 `ro`。空列表表示不允许任何文件夹。\\n\\n- **路径：** `~` 和下列变量会按用户展开：`%OneDrive%`、`%OneDriveCommercial%`、`%OneDriveConsumer%`、`%APPDATA%`、`%LOCALAPPDATA%`、`%USERNAME%`、`%XDG_DOCUMENTS_DIR%`。其他变量或未设置的变量不会添加文件夹。\\n- **Code Shell 命令：** 此键会在 macOS 上开启 Claude Code 沙盒，也会在 bubblewrap 和 socat 可用的 Linux 和 WSL2 上开启沙盒。沙盒会拒绝列表之外的大多数写入，但允许大多数读取。在 Windows 等其他平台上，只有文件工具遵循该列表。若未设置 `parentSettingsBehavior: merge`，通常以 Claude Code 的托管设置为准。\\n\\n请勿将主目录加入列表，其中存有 SSH 密钥和 Shell 启动文件。"
   ],
   [
     "- **File tools** refuse most reads outside the session folder and any `allowedWorkspaceFolders`, in every permission mode.\\n- **Shell commands:** where Claude Code's sandbox runs (see `allowedWorkspaceFolders`), most reads in the home folder and other user folders are refused. Elsewhere, Claude Code asks when it recognizes such a read. It cannot see what a script or program reads.\\n- **Users** can re-open folders, even their whole home folder, in their own Claude Code settings.\\n\\nThe user's git configuration files stay readable and can hold credentials. If the app cannot download its Claude Code, sessions may run on an older copy without this block.\\n\\nClaude Code managed settings usually win without `parentSettingsBehavior: merge`.",
-    "- **文件工具：** 在任何权限模式下，均会拒绝在会话文件夹和 `allowedWorkspaceFolders` 之外的大多数读取。\\n- **Shell 命令：** Claude Code 沙箱运行时（参见 `allowedWorkspaceFolders`），会拒绝读取主目录和其他用户目录中的大多数文件。在其他位置，Claude Code 识别出这类读取时会询问。它无法看到脚本或程序读取了什么。\\n- **用户** 可以在自己的 Claude Code 设置中重新开放文件夹，甚至整个主目录。\\n\\n用户的 Git 配置文件仍可读取，其中可能含有凭据。如果应用无法下载 Claude Code，会话可能使用不具备此拦截机制的旧版本。\\n\\n若未设置 `parentSettingsBehavior: merge`，通常以 Claude Code 的托管设置为准。"
+    "- **文件工具：** 在任何权限模式下，均会拒绝在会话文件夹和 `allowedWorkspaceFolders` 之外的大多数读取。\\n- **Shell 命令：** Claude Code 沙盒运行时（参见 `allowedWorkspaceFolders`），会拒绝读取主目录和其他用户目录中的大多数文件。在其他位置，Claude Code 识别出这类读取时会询问。它无法看到脚本或程序读取了什么。\\n- **用户** 可以在自己的 Claude Code 设置中重新开放文件夹，甚至整个主目录。\\n\\n用户的 Git 配置文件仍可读取，其中可能含有凭据。如果应用无法下载 Claude Code，会话可能使用不具备此拦截机制的旧版本。\\n\\n若未设置 `parentSettingsBehavior: merge`，通常以 Claude Code 的托管设置为准。"
   ],
   [
     "- **Settings stop from:** the device, a gateway (Code tab rules too), Anthropic.\\n- **Telemetry settings too:** set this app's.\\n- **Sign-in pins too.** So do `allowedProviders` and its addresses, if this profile names a provider or server.\\n- **No bypass:** `disableBypassPermissionsMode`.\\n- **Its cleanup stops:** set this app's periods. Pastes, logs, some plans stay.\\n- **`both` only:** browser policy, skill scans, Setup's Test.\\n- **Where:** machine-level profile.\\n- **Not a boundary:** a user's script can skip managed settings, on any provider.\\n- **SSH:** needs `sshHostAllowlist`. Hosts and WSL keep theirs.",
@@ -16553,7 +16553,7 @@
   ],
   [
     "Not covered: web search, model requests, and MCP servers.\\n\\n- **Entries:** a hostname, a wildcard (`*.corp.com`, subdomains only) or `*` for all.\\n- **Ports:** all but `*` can end in `:port`, which only Code ignores. Update all devices first: older versions then block every host in Cowork's shell.\\n- **Plugins:** command-line tools also reach hosts their plugin declares.\\n- **Built-in browser:** any list but `*`, even empty, limits Claude's browsing.\\n- **Code:** any list but `*` locks Claude Code's sandbox on, for shell commands only, where it runs (see `allowedWorkspaceFolders`). So does an unset list, unless a local file is the only configuration and `blockReadsOutsideWorkingDirectories` is off. Claude Code managed settings usually win without `parentSettingsBehavior: merge`.",
-    "此设置不涵盖网页搜索、模型请求和 MCP 服务器。\\n\\n- **条目：** 主机名、仅匹配子域名的通配符（`*.corp.com`），或匹配所有主机的 `*`。\\n- **端口：** 除 `*` 外，条目末尾均可添加 `:port`，只有 Code 会忽略端口。请先更新所有设备，否则旧版会阻止 Cowork 的 Shell 访问所有主机。\\n- **插件：** 命令行工具也可以访问其插件声明的主机。\\n- **内置浏览器：** 除仅含 `*` 的列表外，任何列表（包括空列表）都会限制 Claude 浏览网页。\\n- **Code：** 除仅含 `*` 的列表外，任何列表都会在 Claude Code 沙箱可运行的环境中强制为 Shell 命令启用沙箱（参见 `allowedWorkspaceFolders`）。未设置列表也会启用，除非唯一配置来自本地文件且 `blockReadsOutsideWorkingDirectories` 已关闭。若未设置 `parentSettingsBehavior: merge`，通常以 Claude Code 的托管设置为准。"
+    "此设置不涵盖网页搜索、模型请求和 MCP 服务器。\\n\\n- **条目：** 主机名、仅匹配子域名的通配符（`*.corp.com`），或匹配所有主机的 `*`。\\n- **端口：** 除 `*` 外，条目末尾均可添加 `:port`，只有 Code 会忽略端口。请先更新所有设备，否则旧版会阻止 Cowork 的 Shell 访问所有主机。\\n- **插件：** 命令行工具也可以访问其插件声明的主机。\\n- **内置浏览器：** 除仅含 `*` 的列表外，任何列表（包括空列表）都会限制 Claude 浏览网页。\\n- **Code：** 除仅含 `*` 的列表外，任何列表都会在 Claude Code 沙盒可运行的环境中强制为 Shell 命令启用沙盒（参见 `allowedWorkspaceFolders`）。未设置列表也会启用，除非唯一配置来自本地文件且 `blockReadsOutsideWorkingDirectories` 已关闭。若未设置 `parentSettingsBehavior: merge`，通常以 Claude Code 的托管设置为准。"
   ],
   [
     "Third-party mode only. Put connection keys and `disableDeploymentModeChooser` in this policy. It guards ordinary use: a model that tries can bypass it.\\n\\n- **Checked:** Read, Edit and Grep in connected or project folders, attachments, Claude in Chrome uploads and skills saved from files.\\n- **Not checked, among others:** the Code tab, connectors, local MCP servers, plugins, writes, `CLAUDE.md`, `.claude/rules` and Claude's rereads.\\n- **Users notice:** VM commands get no connected folders. Designs and slide decks are off. Side-panel comments: Claude's outputs only.\\n\\nOn Windows use `HKLM`, not `HKCU`.",
@@ -16601,11 +16601,11 @@
   ],
   [
     "It runs as the signed-in user. Store it where users cannot write. On macOS it needs its own Full Disk Access. If it is missing, no local session starts.\\n\\n- **Input:** one JSON line on stdin. Read it with a JSON parser. `messages[last].content[last].input.file_path` is the full path with links resolved, so a mapped drive appears as `\\\\\\\\server\\\\share\\\\\\u2026`. For `skill`: a zip copy in Claude\\'s app data, `<UUID>-<name>.skill`.\\n- **Origin:** `metadata[\"claude-desktop.origin\"]` is `tool`, `attachment`, `open_with`, `skill` (stored as a skill) or `upload` (leaves the device). Treat unknown values as the strictest.\\n- **Session:** `session_id` is the task or chat ID, or `null` for `open_with` and `skill`.\\n- **Answer:** print `{\"action\":\"allow\"}` or `{\"action\":\"deny\",\"deny_reason\":\"\\u2026\"}` and exit 0. Anything else blocks.",
-    "此程序以已登录用户的身份运行。请将其存放在用户无写入权限的位置。在 macOS 上，程序需要单独获得完全磁盘访问权限。如果找不到程序，本地会话将无法启动。\\n\\n- **输入：** 从标准输入读取一行 JSON，请使用 JSON 解析器。`messages[last].content[last].input.file_path` 是解析链接后的完整路径，因此映射的驱动器会显示为 `\\\\\\\\server\\\\share\\\\…`。对于 `skill`，则是 Claude 应用数据中名为 `<UUID>-<name>.skill` 的 ZIP 副本。\\n- **来源：** `metadata[\"claude-desktop.origin\"]` 可为 `tool`、`attachment`、`open_with`、`skill`（存为技能）或 `upload`（上传到设备外）。未知值按最严格的情况处理。\\n- **会话：** `session_id` 是任务或聊天 ID。对于 `open_with` 和 `skill`，值为 `null`。\\n- **响应：** 输出 `{\"action\":\"allow\"}` 或 `{\"action\":\"deny\",\"deny_reason\":\"…\"}`，然后以状态码 0 退出。其他结果一律阻止操作。"
+    "此程序以已登录用户的身份运行。请将其存放在用户无写入权限的位置。在 macOS 上，程序需要单独获得完全磁盘访问权限。如果找不到程序，本地会话将无法启动。\\n\\n- **输入：** 从标准输入读取一行 JSON，请使用 JSON 解析器。`messages[last].content[last].input.file_path` 是解析链接后的完整路径，因此映射的驱动器会显示为 `\\\\\\\\server\\\\share\\\\…`。对于 `skill`，则是 Claude 应用数据中名为 `<UUID>-<name>.skill` 的 ZIP 副本。\\n- **来源：** `metadata[\"claude-desktop.origin\"]` 可为 `tool`、`attachment`、`open_with`、`skill`（存为技能）或 `upload`（上传到设备外）。未知值按最严格的情况处理。\\n- **会话：** `session_id` 是任务或对话 ID。对于 `open_with` 和 `skill`，值为 `null`。\\n- **响应：** 输出 `{\"action\":\"allow\"}` 或 `{\"action\":\"deny\",\"deny_reason\":\"…\"}`，然后以状态码 0 退出。其他结果一律阻止操作。"
   ],
   [
     "This key is stored and distributed as plain configuration. For tokens, and for values that differ per user, have `inferenceCredentialHelper` print JSON with a `headers` field. Neither this key nor the helper script can give a chat, Cowork task or Code session its own header value. On a conflict, the helper script's header takes priority.",
-    "此设置以明文形式存储和分发。若需提供令牌或因用户而异的值，请让 `inferenceCredentialHelper` 输出含 `headers` 字段的 JSON。此设置和辅助脚本都无法为单次聊天、Cowork 任务或 Code 会话指定独立的请求头值。发生冲突时，以辅助脚本提供的请求头为准。"
+    "此设置以明文形式存储和分发。若需提供令牌或因用户而异的值，请让 `inferenceCredentialHelper` 输出含 `headers` 字段的 JSON。此设置和辅助脚本都无法为单次对话、Cowork 任务或 Code 会话指定独立的请求头值。发生冲突时，以辅助脚本提供的请求头为准。"
   ],
   [
     "Code sessions over SSH to a Linux or macOS host sign in with the profile of this name on that host. This computer's AWS credentials are not sent.\\n\\n- **Set up:** each user needs it on each such host.\\n- **Permissions:** give it Bedrock access only. Claude's `aws` commands there use it too.\\n- **Launcher:** with `claudeCodeProcessWrapperEnabled` on, a host's launcher leads.\\n- **Unset, or files outside the home:** see `inferenceBedrockAwsDir`.",
@@ -16641,7 +16641,7 @@
   ],
   [
     "`refuse` stops new SSH sessions where the sandbox cannot start, and all on Windows hosts.\\n\\nIn an administrator\\u2019s configuration, it applies unless `coworkEgressAllowedHosts` holds `*` and `allowedWorkspaceFolders` is unset. Unreadable values count as `refuse`.\\n\\nIt has no effect where a host\\u2019s launcher locates Claude Code. Where a host\\u2019s managed settings replace yours, it applies only if settings there turn a sandbox on. For both, see the guide: host settings can require one, but also apply outside SSH sessions.\\n\\nIt does not protect against the host\\u2019s account, repository settings, hooks, MCP servers, `!` commands, or approved terminal commands.\\n\\nIf a server or the Admin Console delivers configuration, set it there, not in MDM.",
-    "设为 `refuse` 后，沙箱无法启动时会拒绝新的 SSH 会话。Windows 主机上的新 SSH 会话一律拒绝。\\n\\n在管理员配置中，此项默认有效。若 `coworkEgressAllowedHosts` 包含 `*`，且未设置 `allowedWorkspaceFolders`，则此项无效。无法读取的值按 `refuse` 处理。\\n\\n如果主机用启动器定位 Claude Code，此项没有效果。如果主机的受管理设置覆盖了你的设置，只有主机设置启用了沙箱时，此项才会生效。两种情况都请参阅指南。主机设置可以要求使用沙箱，也会影响 SSH 之外的会话。\\n\\n此项无法防范主机账号、仓库设置、钩子、MCP 服务器、`!` 命令或已获批准的终端命令带来的风险。\\n\\n如果配置由服务器或管理控制台下发，请在该处设置此项。MDM 中的值不生效。"
+    "设为 `refuse` 后，沙盒无法启动时会拒绝新的 SSH 会话。Windows 主机上的新 SSH 会话一律拒绝。\\n\\n在管理员配置中，此项默认有效。若 `coworkEgressAllowedHosts` 包含 `*`，且未设置 `allowedWorkspaceFolders`，则此项无效。无法读取的值按 `refuse` 处理。\\n\\n如果主机用启动器定位 Claude Code，此项没有效果。如果主机的受管理设置覆盖了你的设置，只有主机设置启用了沙盒时，此项才会生效。两种情况都请参阅指南。主机设置可以要求使用沙盒，也会影响 SSH 之外的会话。\\n\\n此项无法防范主机账户、仓库设置、钩子、MCP 服务器、`!` 命令或已获批准的终端命令带来的风险。\\n\\n如果配置由服务器或管理控制台下发，请在该处设置此项。MDM 中的值不生效。"
   ],
   [
     "The app takes its helper, and Claude Code unless a host's launcher locates it, only from root-owned `/usr/libexec/claude-desktop-ssh`, and uploads neither. It refuses macOS, Windows and unprepared hosts. It does not stop code run as the user.\\n\\nHold updates until hosts have each release's programs, or devices cannot connect. In Windows machine policy, it hides all user policy. Turning it on or off interrupts work. If no device policy can be read, the app may still upload.",
@@ -16665,7 +16665,7 @@
   ],
   [
     "- Also list `WebFetch` in `disabledBuiltinTools` for older versions, for Claude Code outside the app, and for groups without this server.\\n- The server decides what it reaches: `coworkEgressAllowedHosts` and the sandbox do not limit it.\\n- Write rules and hooks on `WebFetch`. Beside a `domain:` deny or ask rule, the tool must return `destination_url` in its structured content.\\n- Web fetch stops for anyone given this server who has it turned off.",
-    "- 对于旧版本、在应用之外运行的 Claude Code，以及没有配置此服务器的群组，请同时将 `WebFetch` 加入 `disabledBuiltinTools`。\\n- 服务器可以访问哪些地址由服务器自身决定。`coworkEgressAllowedHosts` 和沙箱不会限制它。\\n- 请针对 `WebFetch` 编写规则和钩子。若 `domain:` 规则拒绝或要求确认，工具必须在结构化内容中返回 `destination_url`。\\n- 被分配到此服务器的用户在关闭它后，将无法抓取网页。"
+    "- 对于旧版本、在应用之外运行的 Claude Code，以及没有配置此服务器的群组，请同时将 `WebFetch` 加入 `disabledBuiltinTools`。\\n- 服务器可以访问哪些地址由服务器自身决定。`coworkEgressAllowedHosts` 和沙盒不会限制它。\\n- 请针对 `WebFetch` 编写规则和钩子。若 `domain:` 规则拒绝或要求确认，工具必须在结构化内容中返回 `destination_url`。\\n- 被分配到此服务器的用户在关闭它后，将无法抓取网页。"
   ],
   [
     "If the app rejects the sign-in callback because of its referrer, the app log names the rejected host. Add that hostname here.",
@@ -16741,7 +16741,7 @@
   ],
   [
     "Applies to every account. Permissions already given are paused, not removed. Camera, microphone, and location are not covered.\\n\\n${uo}",
-    "适用于所有账号。已授予的权限会暂停，重新启用后可恢复。摄像头、麦克风和位置权限不受影响。\\n\\n${uo}"
+    "适用于所有账户。已授予的权限会暂停，重新启用后可恢复。摄像头、麦克风和位置权限不受影响。\\n\\n${uo}"
   ],
   [
     "Access already given is paused, not removed. Not covered: local MCP servers, desktop extensions, and programs an app already set to run on their own.\\n\\n${uo}",
@@ -16761,7 +16761,7 @@
   ],
   [
     "The PKG must be as new as this key, or newer. Such a PKG lets every account on the Mac change the app's files, whatever this key says.\n\nOn a Mac with several users, only the one whose update installed last goes on without the prompt.\n\nLater versions ignore this key: they update this way wherever the PKG allows it.",
-    "PKG 安装包的版本必须支持此设置。同样版本或更新的 PKG 允许 Mac 上的所有账号更改应用文件，具体值不影响这一行为。\\n\\n在多用户 Mac 上，只有最后安装更新的用户能够继续使用而不看到提示。\\n\\n较新版本会忽略此设置，只要 PKG 允许，就会以这种方式更新。"
+    "PKG 安装包的版本必须支持此设置。同样版本或更新的 PKG 允许 Mac 上的所有账户更改应用文件，具体值不影响这一行为。\\n\\n在多用户 Mac 上，只有最后安装更新的用户能够继续使用而不看到提示。\\n\\n较新版本会忽略此设置，只要 PKG 允许，就会以这种方式更新。"
   ],
   [
     "- Its standard output must be exactly \\`{\"clientSecret\": \"\\u2026\"}\\`, with no other keys or lines. Any other output stops the server from connecting.\\n- It must exit with code \\`0\\` within 30 seconds.\\n- It runs with no arguments each time the server connects and each time its sign-in is renewed in the background. Choose a script that does not prompt the user.\\n\\n${Rn}",
@@ -16789,7 +16789,7 @@
   ],
   [
     "Applies only in third-party mode. Deletion can start soon after the app gets this configuration. Pinned sessions are not exempt. Opening an old chat or Cowork task without continuing it may not keep it.\n\nIt does not delete, for example:\n\n- a session while it is running or open on screen\n- another account's sessions, until that account signs in\n- SSH and WSL Code sessions, unless a separate setting adds them\n- Cowork background tasks that the sidebar does not list\n- a Cowork task's artifacts\n- Claude Code's prompt history, plans and shell snapshots\n\nA value that cannot be read deletes nothing.\n\nTo keep some people's idle sessions, set all three periods to 3650 days in the configuration that sets their periods.",
-    "仅在第三方模式下生效。应用收到此配置后，可能很快开始删除。已固定的会话也会删除。仅打开旧聊天或 Cowork 任务而没有继续使用，可能无法保留它。\n\n例如，以下内容不会被删除：\n\n- 正在运行或打开的会话\n- 其他账号的会话，在对应账号登录前予以保留\n- SSH 和 WSL 中的 Code 会话，除非另有设置将它们纳入清理\n- 侧边栏未列出的 Cowork 后台任务\n- Cowork 任务生成的 Artifacts\n- Claude Code 的提示词历史、计划和 shell 快照\n\n无法读取配置值时，不会删除任何内容。\n\n如需保留部分人员的不活跃会话，请在适用于这些人员的配置中，将三项保留期限均设为 3650 天。"
+    "仅在第三方模式下生效。应用收到此配置后，可能很快开始删除。已固定的会话也会删除。仅打开旧对话或 Cowork 任务而没有继续使用，可能无法保留它。\n\n例如，以下内容不会被删除：\n\n- 正在运行或打开的会话\n- 其他账户的会话，在对应账户登录前予以保留\n- SSH 和 WSL 中的 Code 会话，除非另有设置将它们纳入清理\n- 侧边栏未列出的 Cowork 后台任务\n- Cowork 任务生成的 Artifacts\n- Claude Code 的提示词历史、计划和 shell 快照\n\n无法读取配置值时，不会删除任何内容。\n\n如需保留部分人员的不活跃会话，请在适用于这些人员的配置中，将三项保留期限均设为 3650 天。"
   ],
   [
     "In an MDM profile of only app-behavior keys, the app ignores user or server values that could undo this key. Set any you use in MDM. [See which](https://claude.com/docs/third-party/claude-desktop/mdm#update-keys-and-managed-precedence).",
@@ -16829,11 +16829,11 @@
   ],
   [
     "Start or stop dictation in the chat you\\u2019re typing in.",
-    "在当前正在输入的聊天中开始或停止听写。"
+    "在当前正在输入的对话中开始或停止听写。"
   ],
   [
     "Chats compact less since tools aren\\u2019t pre-loaded.",
-    "由于未预加载工具，聊天压缩得较少。"
+    "由于未预加载工具，对话压缩得较少。"
   ],
   [
     "New group\\u2026",
@@ -17349,7 +17349,7 @@
   ],
   [
     "Turn automatic sync off for `marketplace_id`.\\n- turn_on_marketplace_auto_sync: Turn automatic sync on for a GitHub marketplace (`marketplace_id`): a push to its repository's default branch then starts a sync. It also creates the webhook in GitHub that this needs, where there is none, and where automatic sync is on already it creates that alone. It starts no sync itself, and the webhook is removed only on the marketplace's page. It needs this admin's own GitHub account connected, and for the webhook with admin access to the repository. A GitLab marketplace's is turned on from its own page, opened from the Marketplaces list (/admin-settings/marketplaces).",
-    "关闭 `marketplace_id` 的自动同步。\\n- turn_on_marketplace_auto_sync：开启 GitHub 市场（`marketplace_id`）的自动同步：向该仓库的默认分支推送后即开始同步。如果尚不存在，它还会创建所需的 GitHub webhook；如果自动同步已开启，则只创建 webhook。它本身不会启动同步，webhook 只会在该市场的页面上被移除。它需要该管理员自己的 GitHub 账号已连接，并且创建 webhook 需要对该仓库的管理权限。GitLab 市场的自动同步可在其自己的页面上开启，该页面可从“市场”列表（/admin-settings/marketplaces）打开。"
+    "关闭 `marketplace_id` 的自动同步。\\n- turn_on_marketplace_auto_sync：开启 GitHub 市场（`marketplace_id`）的自动同步：向该仓库的默认分支推送后即开始同步。如果尚不存在，它还会创建所需的 GitHub webhook；如果自动同步已开启，则只创建 webhook。它本身不会启动同步，webhook 只会在该市场的页面上被移除。它需要该管理员自己的 GitHub 账户已连接，并且创建 webhook 需要对该仓库的管理权限。GitLab 市场的自动同步可在其自己的页面上开启，该页面可从“市场”列表（/admin-settings/marketplaces）打开。"
   ],
   [
     "An entry\\'s `toolPolicy` by tool name its server lists:\\n\\n- `allow`: pre-approves the tool, except in Code and for built-in connector tools that send or cannot be undone. In Auto mode, the safety check still judges each call.\\n- `ask`: every call needs approval, with no option to always allow. A scheduled Cowork task waits at the prompt.\\n- `blocked`: removes the tool from the session.\\n\\nA name can contain `*`, as in `read_*`. If names overlap, Claude\\'s calls normally follow the strictest: a wildcard `ask` takes priority over an exact `allow`. To block by default, use `\"*\": \"blocked\"`. Exact `allow` names stay allowed, except on a plugin server that Claude Code runs.",
@@ -17405,7 +17405,7 @@
   ],
   [
     "The page moved to another account.",
-    "页面已切换到另一个账号。"
+    "页面已切换到另一个账户。"
   ],
   [
     "Request not sent: this project is still being created.",
@@ -17513,7 +17513,7 @@
   ],
   [
     "Not covered: web search, model requests, MCP servers, and EDR sensors.\\n\\n- **Entries:** a hostname, a wildcard (`*.corp.com`, subdomains only) or `*` for all.\\n- **Ports:** all but `*` can end in `:port`. Only Code ignores it. Update all devices first: older versions then block every host in Cowork's shell.\\n- **Plugins:** command-line tools also reach hosts their plugin declares.\\n- **Built-in browser:** any list but `*`, even empty, limits Claude's browsing.\\n- **Code:** any list but `*` locks the sandbox on, for shell commands only, where it runs (see `allowedWorkspaceFolders`). So does an unset list, unless a local file is the only configuration and `blockReadsOutsideWorkingDirectories` is off. Claude Code managed settings usually win without `parentSettingsBehavior: merge`.",
-    "不包括：网页搜索、模型请求、MCP 服务器和 EDR 传感器。\\n\\n- **条目：** 主机名、通配符（`*.corp.com`，仅匹配子域）或代表全部的 `*`。\\n- **端口：** 除 `*` 外，所有条目都可以以 `:port` 结尾。只有 Code 会忽略端口。请先更新所有设备：更新后，旧版本会在 Cowork 的 shell 中阻止所有主机。\\n- **插件：** 命令行工具也可以访问其插件声明的主机。\\n- **内置浏览器：** 除 `*` 外的任何列表（即使为空）都会限制 Claude 的浏览。\\n- **Code：** 除 `*` 外的任何列表都会在其运行的位置为 shell 命令开启沙箱锁定（参见 `allowedWorkspaceFolders`）。未设置列表时也一样，除非本地文件是唯一配置且 `blockReadsOutsideWorkingDirectories` 已关闭。如果不设置 `parentSettingsBehavior: merge`，Claude Code 的托管设置通常优先。"
+    "不包括：网页搜索、模型请求、MCP 服务器和 EDR 传感器。\\n\\n- **条目：** 主机名、通配符（`*.corp.com`，仅匹配子域）或代表全部的 `*`。\\n- **端口：** 除 `*` 外，所有条目都可以以 `:port` 结尾。只有 Code 会忽略端口。请先更新所有设备：更新后，旧版本会在 Cowork 的 shell 中阻止所有主机。\\n- **插件：** 命令行工具也可以访问其插件声明的主机。\\n- **内置浏览器：** 除 `*` 外的任何列表（即使为空）都会限制 Claude 的浏览。\\n- **Code：** 除 `*` 外的任何列表都会在其运行的位置为 shell 命令开启沙盒锁定（参见 `allowedWorkspaceFolders`）。未设置列表时也一样，除非本地文件是唯一配置且 `blockReadsOutsideWorkingDirectories` 已关闭。如果不设置 `parentSettingsBehavior: merge`，Claude Code 的托管设置通常优先。"
   ],
   [
     "This sets a route. It is not a network access control. If the proxy is unreachable, requests fail instead of connecting directly.\n\n**Not proxied:** Cowork's VM on Linux, EDR sensors in Cowork, credential and header helper scripts, update downloads, the OS identity broker and the system browser.\n\nSOCKS proxies and embedded credentials (\\`user:pass@\\`) are rejected.",
@@ -17629,11 +17629,11 @@
   ],
   [
     "Turning this off only hides projects. Their tasks and chats stay in the list, ungrouped. Their data stays where it is. Projects come back when you turn it on again.\\n\\nA task that is still open in a project keeps working. On the user's own computer, the chat that starts a project's tasks takes no messages. A scheduled task set up in a project keeps running in it. To stop it, turn off `scheduledTasksEnabled`, which stops all scheduled tasks.",
-    "关闭后只会隐藏项目。项目的任务和聊天仍会显示在列表中，只是没有分组。数据仍保存在原处。重新开启后，项目会恢复显示。\\n\\n仍在进行中的项目任务会继续运行。在用户自己的设备上，用于启动项目任务的聊天不再接收消息。项目中设置的计划任务仍会继续运行。若要停止，请关闭 `scheduledTasksEnabled`。这会停止所有计划任务。"
+    "关闭后只会隐藏项目。项目的任务和对话仍会显示在列表中，只是没有分组。数据仍保存在原处。重新开启后，项目会恢复显示。\\n\\n仍在进行中的项目任务会继续运行。在用户自己的设备上，用于启动项目任务的对话不再接收消息。项目中设置的计划任务仍会继续运行。若要停止，请关闭 `scheduledTasksEnabled`。这会停止所有计划任务。"
   ],
   [
     "`projectsEnabled` must be on too.\\n\\nWhen you turn this off, people keep their projects and tasks. They can still read a coordinator's chat, but can't send messages in it. Scheduled tasks keep running. To stop them, turn off `scheduledTasksEnabled`.",
-    "还必须开启 `projectsEnabled`。\\n\\n关闭后，用户的项目和任务会保留。他们仍可阅读协调员的聊天，但无法发送消息。计划任务会继续运行。若要停止，请关闭 `scheduledTasksEnabled`。"
+    "还必须开启 `projectsEnabled`。\\n\\n关闭后，用户的项目和任务会保留。他们仍可阅读协调员的对话，但无法发送消息。计划任务会继续运行。若要停止，请关闭 `scheduledTasksEnabled`。"
   ],
   [
     "Off unless set to `true`. Set it in the session host's policy document: a value in an MDM profile has no effect. `dictationEnabled` must be on too, and the session host's configuration must name a speech service.\\n\\nThe session host sends what users say, and the text that Claude reads aloud, to its speech service. A call that is open when you turn this off can go on for up to 11 minutes.",
@@ -17657,7 +17657,7 @@
   ],
   [
     "The user confirms another device\\u2019s export is their own. Memory and some app preferences apply at once. Artifacts other than live artifacts come where users can list and open them, unless the type\\u2019s setting is off. Tasks, plugins, and skills arrive turned off. Local MCP servers start when the user adds them in a dialog. Each needs its setting on: `scheduledTasksEnabled`, `userPluginUploadsEnabled`, `skillCreationEnabled`, `isLocalDevMcpEnabled`.",
-    "用户需要确认另一台设备上的导出数据属于自己。记忆和部分应用偏好会立即生效。除实时 Artifact外，作品会出现在用户能列出并打开它们的位置，前提是没有关闭该类型的设置。任务、插件和技能导入时处于关闭状态。用户在对话框中添加本地 MCP 服务器时，服务器才会启动。各项分别要求开启 `scheduledTasksEnabled`、`userPluginUploadsEnabled`、`skillCreationEnabled`、`isLocalDevMcpEnabled`。"
+    "用户需要确认另一台设备上的导出数据属于自己。记忆和部分应用偏好会立即生效。除实时 Artifact 外，作品会出现在用户能列出并打开它们的位置，前提是没有关闭该类型的设置。任务、插件和技能导入时处于关闭状态。用户在对话框中添加本地 MCP 服务器时，服务器才会启动。各项分别要求开启 `scheduledTasksEnabled`、`userPluginUploadsEnabled`、`skillCreationEnabled`、`isLocalDevMcpEnabled`。"
   ],
   [
     "Unset is off except in Admin Console organizations. Without the Admin Console, also set \\`deploymentOrganizationUuid\\`: only sessions stored before then are copied.\n\nMost copied Cowork and Chat sessions continue without confirmation. Without asking, it copies more, such as:\n\n- Cowork memory, global instructions, Instructions for Claude, and project descriptions, used at once, unreviewed.\n- Folders connected to Cowork projects and sessions. Claude can read and change them.\n- Scheduled tasks, which run on schedule if they were on. One in Auto or bypass permissions mode gets Auto mode if its tab offers it (\\`autoModeEnabled\\`).\n- Artifacts.\n- Uploaded plugins, unless \\`userPluginUploadsEnabled\\` is off. They can run programs.\n- Saved skills, unless \\`skillCreationEnabled\\` is off.",
@@ -17665,7 +17665,7 @@
   ],
   [
     "The zip can contain sessions, projects and their files, memory, scheduled tasks, saved skills, and uploaded plugins. It can also contain artifacts other than live artifacts, some app preferences, and local MCP server commands. Passwords or API keys in them are included. Treat it as sensitive data.\\n\\nThis setting does not cover the `/export` command.",
-    "ZIP 文件可包含会话、项目及其文件、记忆、计划任务、保存的技能和上传的插件，还可包含实时 Artifact以外的作品、部分应用偏好及本地 MCP 服务器命令。其中包含的密码或 API 密钥也会被导出。请将其作为敏感数据处理。\\n\\n此设置不适用于 `/export` 命令。"
+    "ZIP 文件可包含会话、项目及其文件、记忆、计划任务、保存的技能和上传的插件，还可包含实时 Artifact 以外的作品、部分应用偏好及本地 MCP 服务器命令。其中包含的密码或 API 密钥也会被导出。请将其作为敏感数据处理。\\n\\n此设置不适用于 `/export` 命令。"
   ],
   [
     "Covers live artifacts made in Chat and in Cowork. While this is off, Claude cannot make or change one. Existing ones are not deleted, but they no longer open, so they cannot use connectors or ask Claude. `artifactsEnabled` does not govern live artifacts.",
@@ -17677,7 +17677,7 @@
   ],
   [
     "Applies to every account. Permissions already given are paused, not removed. Camera, microphone, and location are not covered.\\n\\n${OI}",
-    "适用于所有账号。已授予的权限会暂停，但会保留。摄像头、麦克风和位置权限不受影响。\\n\\n${OI}"
+    "适用于所有账户。已授予的权限会暂停，但会保留。摄像头、麦克风和位置权限不受影响。\\n\\n${OI}"
   ],
   [
     "Access already given is paused, not removed. Not covered: local MCP servers, desktop extensions, and programs an app already set to run on their own.\\n\\n${OI}",
@@ -17777,7 +17777,7 @@
   ],
   [
     "No chat to save to",
-    "没有可保存到的聊天"
+    "没有可保存到的对话"
   ],
   [
     "No Slack workspace is added to Claude Tag.",
@@ -17837,11 +17837,11 @@
   ],
   [
     "A [tool name](https://code.claude.com/docs/en/tools-reference) or [permission rule](https://code.claude.com/docs/en/permissions#permission-rule-syntax). Start full paths with `//`. A relative rule covers only a Code project folder. `Bash(\\u2026)` rules apply only in Code, not to `PowerShell`. Command rules aren't a security boundary.\\n\\n`mcp__visualize__show_widget` draws charts. `mcp__memory` is memory outside Code.\\n\\nThe list doesn't stop all plugin code or hooks. A hook's connector call is stopped only in Code.\\n\\nOnly Code's sandbox (`allowedWorkspaceFolders`) hides a denied folder from its shell: deny the full path.",
-    "一个[工具名称](https://code.claude.com/docs/en/tools-reference)或[权限规则](https://code.claude.com/docs/en/permissions#permission-rule-syntax)。完整路径以 `//` 开头。相对规则仅涵盖一个 Code 项目文件夹。`Bash(…)` 规则仅在 Code 中适用，不适用于 `PowerShell`。命令规则不是安全边界。\\n\\n`mcp__visualize__show_widget` 用于绘制图表。`mcp__memory` 是 Code 之外的记忆。\\n\\n该列表不会阻止所有插件代码或钩子。钩子的连接器调用仅在 Code 中会被阻止。\\n\\n只有 Code 的沙箱（`allowedWorkspaceFolders`）会从 shell 中隐藏被拒绝的文件夹：请拒绝完整路径。"
+    "一个[工具名称](https://code.claude.com/docs/en/tools-reference)或[权限规则](https://code.claude.com/docs/en/permissions#permission-rule-syntax)。完整路径以 `//` 开头。相对规则仅涵盖一个 Code 项目文件夹。`Bash(…)` 规则仅在 Code 中适用，不适用于 `PowerShell`。命令规则不是安全边界。\\n\\n`mcp__visualize__show_widget` 用于绘制图表。`mcp__memory` 是 Code 之外的记忆。\\n\\n该列表不会阻止所有插件代码或钩子。钩子的连接器调用仅在 Code 中会被阻止。\\n\\n只有 Code 的沙盒（`allowedWorkspaceFolders`）会从 shell 中隐藏被拒绝的文件夹：请拒绝完整路径。"
   ],
   [
     "`projectsEnabled` must be on too.\\n\\nWhen you turn this off, people keep their projects and tasks. They can still read their project chats, but cannot send messages in them. Scheduled tasks keep running. To stop them, turn off `scheduledTasksEnabled`.",
-    "还必须开启 `projectsEnabled`。\\n\\n关闭此项后，用户会保留其项目和任务。他们仍可阅读项目中的聊天，但不能在其中发送消息。计划任务会继续运行。若要停止它们，请关闭 `scheduledTasksEnabled`。"
+    "还必须开启 `projectsEnabled`。\\n\\n关闭此项后，用户会保留其项目和任务。他们仍可阅读项目中的对话，但不能在其中发送消息。计划任务会继续运行。若要停止它们，请关闭 `scheduledTasksEnabled`。"
   ],
   [
     "`scheduled-tasks` unless set. Set it in the session host\\u2019s policy document: a value in an MDM profile has no effect. An older host ignores it.\\n\\nWith `off`, scheduled tasks that require a computer wait until you turn it back on. Claude then uses a computer only for 2 hours after the user sends a message from Claude Desktop on it.",
