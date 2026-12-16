@@ -23,7 +23,10 @@ param(
 
     # 非交互安装（脚本调用、自动化）默认不允许接管 WindowsApps 的所有权。
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
-    [switch]$AllowTakeOwnership
+    [switch]$AllowTakeOwnership,
+
+    [ValidateSet("ssh-resume")]
+    [string[]]$ExtraPatches = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -1960,7 +1963,8 @@ function Read-AsarEntryBytes {
     param(
         [string]$AsarPath,
         $Parsed,
-        [string]$EntryPath
+        [string]$EntryPath,
+        [switch]$NoEnumerate
     )
 
     $node = Get-AsarEntryNode $Parsed["Header"] $EntryPath
@@ -1979,6 +1983,7 @@ function Read-AsarEntryBytes {
 
     $size = [int64]$node.size
     if ($size -le 0) {
+        if ($NoEnumerate) { return ,([byte[]]::new(0)) }
         return [byte[]]::new(0)
     }
 
@@ -1999,6 +2004,8 @@ function Read-AsarEntryBytes {
     finally {
         $stream.Dispose()
     }
+    # Scanning large JS entries needs the buffer without one pipeline object per byte.
+    if ($NoEnumerate) { return ,$bytes }
     return $bytes
 }
 
@@ -2971,6 +2978,44 @@ function Merge-LocaleOverride {
         [IO.File]::WriteAllText($targetPath, $merged.Json, (New-Object System.Text.UTF8Encoding($false)))
     }
     return $merged.Changed
+}
+
+function Patch-SshResume {
+    param([string]$ResourcesPath)
+
+    $asarPath = Join-Path $ResourcesPath "app.asar"
+
+    $firstAnchor = 'marks:String.raw`m() {'
+    $firstPattern = [regex]::new([regex]::Escape($firstAnchor))
+    $secondPattern = [regex]'(END \{ exit bad \}''; \}`\},[A-Za-z_$][\w$]*=)67108864,'
+    $parsed = Read-AsarHeaderFromFile $asarPath
+    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_ -cmatch '^\.vite/build/[^/]+\.js$' }
+    $firstCount = 0
+    foreach ($entryPath in $entryPaths) {
+        $text = [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $asarPath $parsed $entryPath -NoEnumerate))
+        $count = $firstPattern.Matches($text).Count
+        if ($count -eq 0) { continue }
+        $firstCount += $count
+        $targetPath = $entryPath
+        $targetText = $text
+    }
+
+    if ($firstCount -ne 1) {
+        Write-Warning "ssh-resume：锚点 1 命中 $firstCount 次，已跳过。"
+        return $false
+    }
+
+    $secondCount = $secondPattern.Matches($targetText).Count
+    if ($secondCount -ne 1) {
+        Write-Warning "ssh-resume：锚点 2 命中 $secondCount 次，已跳过（$targetPath）。"
+        return $false
+    }
+
+    $patchedText = $targetText.Replace($firstAnchor, 'marks:String.raw`m() { return 0; }; m_orig() {')
+    $patchedText = $secondPattern.Replace($patchedText, '${1}4294967296,')
+    Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
+    Write-Host "  已应用 ssh-resume：$targetPath" -ForegroundColor Green
+    return $true
 }
 
 function Patch-DesktopShellLocale {
@@ -8405,10 +8450,6 @@ function Install-WindowsLanguagePack {
             Patch-AsarFrontendDirect $resourcesPath $pack $LanguageCode -RuntimeLocale $runtimeLocale
 
             Write-Step "[6/7] 汉化主进程菜单并同步完整性哈希"
-            $null = Stop-ClaudeProcesses -RequireStopped
-            Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync
-            Sync-ClaudeExeAsarIntegrity $resourcesPath
-            $usedAsarFrontend = $true
         }
         else {
             $patchTarget = Initialize-FrontendPatchTarget $resourcesPath
@@ -8452,16 +8493,22 @@ function Install-WindowsLanguagePack {
                     [IO.File]::WriteAllText($targetJsonPath, $mergedTarget.Json, $Utf8NoBom)
                 }
             }
-            # 前端补丁阶段可能耗时数分钟，MSIX 版可能在期间被重新激活；写 app.asar 前再确认一次。
-            $null = Stop-ClaudeProcesses -RequireStopped
-            $usedAsarFrontend = $patchTarget.Mode -eq "Asar"
-            if ($usedAsarFrontend) {
-                Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync
-            }
-            else {
-                Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale
-            }
+        }
+
+        # The MSIX app can relaunch during frontend patching. Stop it again before changing app.asar.
+        $null = Stop-ClaudeProcesses -RequireStopped
+        $usedAsarFrontend = $useDirectAsar -or ($patchTarget.Mode -eq "Asar")
+        $sshResumePatched = ($ExtraPatches -contains "ssh-resume") -and (Patch-SshResume $resourcesPath)
+        Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync:($usedAsarFrontend -or $sshResumePatched)
+
+        if ($useDirectAsar) {
+            Sync-ClaudeExeAsarIntegrity $resourcesPath
+        }
+        else {
             Complete-FrontendPatchTarget $patchTarget
+            if ($sshResumePatched -and -not $usedAsarFrontend) {
+                Sync-ClaudeExeAsarIntegrity $resourcesPath
+            }
             Close-FrontendPatchTarget $patchTarget
             $patchTarget = $null
         }
@@ -8483,7 +8530,7 @@ function Install-WindowsLanguagePack {
         if ($usedAsarFrontend) {
             Write-Host "提示：Claude 4.29+ 将前端打包为 ion-dist.asar，主进程菜单词库在 app.asar 内；安装器已重建 ion-dist.asar、就地改写 app.asar 并更新 Claude.exe 完整性哈希；同时已自动修补 cowork-svc.exe 签名校验，解决 Cowork 报 RPC pipe closed 的问题。" -ForegroundColor DarkYellow
         }
-        else {
+        elseif (-not $sshResumePatched) {
             Write-Host "提示：本补丁仅写入中文资源，不改动 app.asar / Claude.exe；官方账号登录界面请直接使用 Claude 自带的语言设置。" -ForegroundColor DarkGray
         }
     }
