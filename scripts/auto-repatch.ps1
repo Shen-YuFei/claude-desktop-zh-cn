@@ -31,6 +31,22 @@ if ($attempts -ge 3) {
     exit 0
 }
 
+# A manual run of the installer holds its lock while it restores and patches with Desktop closed: leave that run alone,
+# without spending an attempt, and look again next time.
+$lock = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
+try {
+    if (-not $lock.WaitOne(0)) {
+        exit 0
+    }
+    $lock.ReleaseMutex()
+}
+catch [System.Threading.AbandonedMutexException] {
+    $lock.ReleaseMutex()
+}
+finally {
+    $lock.Dispose()
+}
+
 $env:CLAUDE_ZH_SKIP_UPDATE_CHECK = "1"
 $options = @{
     Action = "install"
@@ -45,6 +61,14 @@ if ($settings.DisplayName) {
 & (Join-Path $PSScriptRoot "install_windows.ps1") @options *> $null
 $exitCode = $LASTEXITCODE
 $patched = ($exitCode -eq 0) -and (Test-Path -LiteralPath $marker)
+if (-not $patched) {
+    # The installer closes Desktop and its Cowork service before it patches and leaves them closed when it fails, which
+    # nobody sees from this hidden task: open them again.
+    Start-Service -Name CoworkVMService -ErrorAction SilentlyContinue
+    if (-not (Get-Process -Name claude -ErrorAction SilentlyContinue)) {
+        Start-Process -FilePath "explorer.exe" -ArgumentList "shell:AppsFolder\$($package.PackageFamilyName)!Claude"
+    }
+}
 
 $result = if ($patched) { "patched" } else { "failed, exit code $exitCode" }
 $state = [ordered]@{
