@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2639,6 +2639,9 @@ function Patch-AsarFrontendDirect {
     if ($ExtraPatches -contains "nickname") {
         Add-NicknamePatch $asarPath $scan
     }
+    if ($ExtraPatches -contains "resident-clawd") {
+        Add-ResidentClawdPatch $asarPath $scan
+    }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
@@ -3185,6 +3188,32 @@ function Add-NicknamePatch {
     $text = $rows[0].Text
     $Scan.ModifiedTexts[$rows[0].Path] = $text.Substring(0, $slot.Index) + "$jsx(claudeZhNicknameRow,{})" + $text.Substring($slot.Index + $slot.Length) + "`n$store`n$component`n"
     Write-Host "  已应用 nickname：$($hooks[0].Path)、$($rows[0].Path)" -ForegroundColor Green
+}
+
+# resident-clawd: the Clawd that sits on the prompt box of a new session stays on it once the conversation starts, with
+# its play (a click replays it, a drag throws it, left alone it dozes off). The composer draws it only while the session
+# has no id yet (its wrapper, the data-quiet-clawd component); the condition keeps only the case that hides the box.
+function Add-ResidentClawdPatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    $id = '[A-Za-z_$][\w$]*'
+    $wrapper = Find-FrontendEntry $AsarPath $Scan '"data-quiet-clawd":""' ([regex]('function (' + $id + ')\(\)\{var \$=' + $id + '\(1\);return ' + $id + '\(\$,0,0\)\|\|\(\$\[0\]=' + $id + '\("div",\{"data-quiet-clawd":""'))
+    if ($wrapper.Count -ne 1) {
+        Write-Warning "resident-clawd：组件锚点命中 $($wrapper.Count) 次，已跳过。"
+        return
+    }
+    $text = $wrapper[0].Text
+    $shown = [regex]::Matches($text, '=' + $id + '&&' + $id + '&&!(' + $id + ')\?(' + $id + '\(' + [regex]::Escape($wrapper[0].Match.Groups[1].Value) + ',\{\}\)):null')
+    if ($shown.Count -ne 1) {
+        Write-Warning "resident-clawd：显示条件命中 $($shown.Count) 次，已跳过。"
+        return
+    }
+    $m = $shown[0]
+    $Scan.ModifiedTexts[$wrapper[0].Path] = $text.Substring(0, $m.Index) + "=!$($m.Groups[1].Value)?$($m.Groups[2].Value):null" + $text.Substring($m.Index + $m.Length)
+    Write-Host "  已应用 resident-clawd：$($wrapper[0].Path)" -ForegroundColor Green
 }
 
 function Patch-DesktopShellLocale {
