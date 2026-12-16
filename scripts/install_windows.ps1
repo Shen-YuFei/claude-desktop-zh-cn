@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2642,6 +2642,9 @@ function Patch-AsarFrontendDirect {
     if ($ExtraPatches -contains "resident-clawd") {
         Add-ResidentClawdPatch $asarPath $scan
     }
+    if ($ExtraPatches -contains "footer-mode") {
+        Add-FooterModePatch $asarPath $scan
+    }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
@@ -3260,6 +3263,38 @@ function Add-ResidentClawdPatch {
     $part = $part.Substring(0, $s.Index + $s.Length) + ',' + $s.Groups[1].Value + '=' + $props + '.state?void 0:' + $s.Groups[1].Value + $part.Substring($s.Index + $s.Length)
     $Scan.ModifiedTexts[$wrapper[0].Path] = $text.Substring(0, $from) + $part + $text.Substring($card)
     Write-Host "  已应用 resident-clawd：$($wrapper[0].Path)" -ForegroundColor Green
+}
+
+# footer-mode: a running Code session's permission-mode picker shows again in the row under the prompt box, between the
+# model and the context ring. Once Desktop tucks the mode away (its compact / menu is on), the row hands that picker to a
+# hidden seat in the box, so it is reached only through the + and / menus, the session title menu and /permissions, and
+# a chip beside the model names a non-default mode. The row now keeps the picker where it draws it, with the app's own
+# items and mode change, and leaves the chip out; the menus keep their entries.
+function Add-FooterModePatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    $id = '[A-Za-z_$][\w$]*'
+    $tucked = Find-FrontendEntry $AsarPath $Scan '.modeTucked===!0' ([regex]('[,;]((' + $id + ')=(' + $id + ')&&' + $id + '\?\.modeTucked===!0)[,;]'))
+    if ($tucked.Count -ne 1) {
+        Write-Warning "footer-mode：收起状态的锚点命中 $($tucked.Count) 次，已跳过。"
+        return
+    }
+    $m = $tucked[0].Match
+    $row = $m.Groups[3].Value
+    $text = $tucked[0].Text
+    $text = $text.Substring(0, $m.Groups[1].Index) + $m.Groups[2].Value + '=!1' + $text.Substring($m.Groups[1].Index + $m.Groups[1].Length)
+    $seat = [regex]::Matches($text, [regex]::Escape($row) + '&&(' + $id + ')\?' + $id + '\(' + $id + ',\{shownOverPane:!!' + $id + ',children:\1\}\):null')
+    if ($seat.Count -ne 1) {
+        Write-Warning "footer-mode：页脚模式选择器的锚点命中 $($seat.Count) 次，已跳过。"
+        return
+    }
+    $s = $seat[0]
+    $picker = $s.Groups[1].Value
+    $Scan.ModifiedTexts[$tucked[0].Path] = $text.Substring(0, $s.Index) + $row + '&&' + $picker + '?' + $picker + ':null' + $text.Substring($s.Index + $s.Length)
+    Write-Host "  已应用 footer-mode：$($tucked[0].Path)" -ForegroundColor Green
 }
 
 function Patch-DesktopShellLocale {
