@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Load-InstallerFunctions.ps1') -FunctionNames @(
-    'Get-SlashCommandGlossConfig', 'Get-SlashGlossReplacement',
+    'Get-SlashCommandGlossConfig', 'Get-SlashAnchorMatches', 'Get-SlashGlossReplacement',
     'Convert-SlashCommandMenuText', 'Patch-SlashCommandMenu'
 )
 $fixture = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'fixtures/slash-command-menu.js'), [Text.Encoding]::UTF8)

@@ -7097,13 +7097,26 @@ function Get-SlashCommandGlossConfig {
     return @{ Profile = $profile; Labels = $labels }
 }
 
-function Get-SlashGlossReplacement {
-    param($Match, $Profile, [switch]$Patched)
+function Get-SlashAnchorMatches {
+    param([string]$Text, $Profile, [switch]$Patched)
 
-    $original = $Match.Value.Substring($Match.Value.IndexOf(':') + 1).TrimStart()
+    # Collect row anchors across every known bundle layout (legacy and 19.x).
+    foreach ($anchor in @($Profile.anchors)) {
+        $pattern = [string]$anchor.pattern
+        if ($Patched) { $pattern = $pattern.Replace('children:', 'children:\[') }
+        foreach ($match in [regex]::Matches($Text, $pattern)) { @{ Anchor = $anchor; Match = $match } }
+    }
+}
+
+function Get-SlashGlossReplacement {
+    param($Match, $Anchor, $Profile, [switch]$Patched)
+
+    # Only the trailing children: value is rewritten; any context before it is kept verbatim.
+    $split = $Match.Value.LastIndexOf('children:', [StringComparison]::Ordinal)
+    $original = $Match.Value.Substring($split + 'children:'.Length).TrimStart()
     if ($Patched) { $original = $original.Substring(1) }
-    $values = @{ '__ORIGINAL__' = $original; '__ITEM__' = $Match.Groups[3].Value; '__JSX__' = $Match.Groups[1].Value }
-    return [regex]::Replace($Profile.replacement, '__ORIGINAL__|__ITEM__|__JSX__', { param($token) $values[$token.Value] })
+    $values = @{ '__ORIGINAL__' = $original; '__ITEM__' = $Match.Groups[[int]$Anchor.item_group].Value; '__JSX__' = $Match.Groups[[int]$Anchor.jsx_group].Value }
+    return $Match.Value.Substring(0, $split) + [regex]::Replace($Profile.replacement, '__ORIGINAL__|__ITEM__|__JSX__', { param($token) $values[$token.Value] })
 }
 
 function Convert-SlashCommandMenuText {
@@ -7135,11 +7148,10 @@ function Convert-SlashCommandMenuText {
             throw 'Unrecognized existing slash command helper'
         }
         $previous = $tail.Substring($left.Length, $tail.Length - $left.Length - $right.Length) | ConvertFrom-Json
-        $pattern = $Profile.anchor_pattern.Replace('children:', 'children:\[')
-        $anchors = [regex]::Matches($body, $pattern)
+        $anchors = @(Get-SlashAnchorMatches $body $Profile -Patched)
         if ($anchors.Count -ne 1) { throw 'Existing slash menu row is missing or ambiguous' }
-        $replacement = Get-SlashGlossReplacement $anchors[0] $Profile -Patched
-        $start = $anchors[0].Index
+        $replacement = Get-SlashGlossReplacement $anchors[0].Match $anchors[0].Anchor $Profile -Patched
+        $start = $anchors[0].Match.Index
         if ($body.Length -lt $start + $replacement.Length -or $body.Substring($start, $replacement.Length) -cne $replacement) {
             throw 'Existing slash menu row does not match the patch'
         }
@@ -7154,13 +7166,13 @@ function Convert-SlashCommandMenuText {
     if ($Text.Contains('__claudeZhSlashGloss') -or $Text.Contains('__claudeZhSlashLabels')) {
         throw 'Slash command helper name already exists'
     }
-    $anchors = [regex]::Matches($Text, $Profile.anchor_pattern)
+    $anchors = @(Get-SlashAnchorMatches $Text $Profile)
     if ($anchors.Count -ne 1) { throw 'Expected exactly one slash menu label anchor' }
-    $anchor = $anchors[0]
-    if (-not [regex]::IsMatch($Text, [regex]::Escape($anchor.Groups[3].Value) + '\.type\s*===\s*"skill"')) {
+    $anchor = $anchors[0].Match
+    if (-not [regex]::IsMatch($Text, [regex]::Escape($anchor.Groups[[int]$anchors[0].Anchor.item_group].Value) + '\.type\s*===\s*"skill"')) {
         throw 'Slash menu skill row not found'
     }
-    $replacement = Get-SlashGlossReplacement $anchor $Profile
+    $replacement = Get-SlashGlossReplacement $anchor $anchors[0].Anchor $Profile
     $updated = $Text.Substring(0, $anchor.Index) + $replacement + $Text.Substring($anchor.Index + $anchor.Length)
     return @{ Text = $updated + $suffix; Status = 'updated' }
 }

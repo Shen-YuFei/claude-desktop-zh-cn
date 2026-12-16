@@ -966,12 +966,36 @@ def load_slash_command_gloss_config(lang_code: str) -> tuple[dict[str, Any], dic
     return profile, labels
 
 
-def _slash_gloss_replacement(match: re.Match[str], profile: dict[str, Any], patched: bool = False) -> str:
-    original = match.group(0).split(":", 1)[1].lstrip()
+def _slash_anchor_matches(
+    text: str, profile: dict[str, Any], patched: bool = False
+) -> list[tuple[dict[str, Any], re.Match[str]]]:
+    """Collect row anchors across every known bundle layout (legacy and 19.x)."""
+    found = []
+    for anchor in profile["anchors"]:
+        pattern = anchor["pattern"]
+        if patched:
+            pattern = pattern.replace("children:", r"children:\[", 1)
+        found.extend((anchor, match) for match in re.finditer(pattern, text))
+    return found
+
+
+def _slash_gloss_replacement(
+    match: re.Match[str], anchor: dict[str, Any], profile: dict[str, Any], patched: bool = False
+) -> str:
+    # Only the trailing children: value is rewritten; any context before it is kept verbatim.
+    whole = match.group(0)
+    split = whole.rindex("children:")
+    original = whole[split + len("children:"):].lstrip()
     if patched:
         original = original[1:]
-    values = {"__ORIGINAL__": original, "__ITEM__": match.group(3), "__JSX__": match.group(1)}
-    return re.sub(r"__ORIGINAL__|__ITEM__|__JSX__", lambda token: values[token.group(0)], profile["replacement"])
+    values = {
+        "__ORIGINAL__": original,
+        "__ITEM__": match.group(anchor["item_group"]),
+        "__JSX__": match.group(anchor["jsx_group"]),
+    }
+    return whole[:split] + re.sub(
+        r"__ORIGINAL__|__ITEM__|__JSX__", lambda token: values[token.group(0)], profile["replacement"]
+    )
 
 
 def replace_slash_command_menu_text(
@@ -995,12 +1019,12 @@ def replace_slash_command_menu_text(
             previous_labels = json.loads(tail[len(left):len(tail) - len(right)])
         except json.JSONDecodeError as exc:
             raise ValueError("Invalid existing slash command catalog") from exc
-        pattern = profile["anchor_pattern"].replace("children:", r"children:\[", 1)
-        matches = list(re.finditer(pattern, body))
+        matches = _slash_anchor_matches(body, profile, patched=True)
         if len(matches) != 1:
             raise ValueError("Existing slash menu row is missing or ambiguous")
-        replacement = _slash_gloss_replacement(matches[0], profile, patched=True)
-        start = matches[0].start()
+        anchor, match = matches[0]
+        replacement = _slash_gloss_replacement(match, anchor, profile, patched=True)
+        start = match.start()
         if body[start:start + len(replacement)] != replacement:
             raise ValueError("Existing slash menu row does not match the patch")
         if previous_labels == labels:
@@ -1009,13 +1033,13 @@ def replace_slash_command_menu_text(
 
     if "__claudeZhSlashGloss" in text or "__claudeZhSlashLabels" in text:
         raise ValueError("Slash command helper name already exists")
-    matches = list(re.finditer(profile["anchor_pattern"], text))
+    matches = _slash_anchor_matches(text, profile)
     if len(matches) != 1:
         raise ValueError("Expected exactly one slash menu label anchor")
-    match = matches[0]
-    if not re.search(re.escape(match.group(3)) + r'\.type\s*===\s*"skill"', text):
+    anchor, match = matches[0]
+    if not re.search(re.escape(match.group(anchor["item_group"])) + r'\.type\s*===\s*"skill"', text):
         raise ValueError("Slash menu skill row not found")
-    updated = text[:match.start()] + _slash_gloss_replacement(match, profile) + text[match.end():]
+    updated = text[:match.start()] + _slash_gloss_replacement(match, anchor, profile) + text[match.end():]
     return updated + suffix, "updated"
 
 

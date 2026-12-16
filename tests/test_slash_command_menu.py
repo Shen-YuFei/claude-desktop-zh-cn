@@ -38,6 +38,26 @@ class SlashCommandMenuTests(unittest.TestCase):
                 subprocess.run(["node", str(ROOT / "tests/test_slash_menu_runtime.cjs"), str(result), lang], check=True)
                 self.assertEqual(patcher.replace_slash_command_menu_text(updated, profile, labels), (updated, "already"))
 
+    def test_19x_row_layout(self):
+        fixture = (ROOT / "tests/fixtures/slash-command-menu-19.js").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            for lang in LANGUAGES:
+                profile, labels = patcher.load_slash_command_gloss_config(lang)
+                updated, status = patcher.replace_slash_command_menu_text(fixture, profile, labels)
+                self.assertEqual(status, "updated")
+                self.assertIn('children:[highlight(shown,query),item.type==="skill"', updated)
+                result = Path(tmp) / (lang + ".js")
+                result.write_text(updated, encoding="utf-8")
+                subprocess.run(["node", "--check", str(result)], check=True, capture_output=True)
+                subprocess.run(["node", str(ROOT / "tests/test_slash_menu_runtime.cjs"), str(result), lang], check=True)
+                self.assertEqual(patcher.replace_slash_command_menu_text(updated, profile, labels), (updated, "already"))
+        profile, cn = patcher.load_slash_command_gloss_config("zh-CN")
+        _, tw = patcher.load_slash_command_gloss_config("zh-TW")
+        first, _ = patcher.replace_slash_command_menu_text(fixture, profile, cn)
+        second, status = patcher.replace_slash_command_menu_text(first, profile, tw)
+        self.assertEqual(status, "updated")
+        self.assertEqual(patcher.replace_slash_command_menu_text(second, profile, tw), (second, "already"))
+
     def test_language_switch_and_repeat_installation(self):
         profile, cn = patcher.load_slash_command_gloss_config("zh-CN")
         _, tw = patcher.load_slash_command_gloss_config("zh-TW")
