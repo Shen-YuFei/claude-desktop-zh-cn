@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume")]
+    [ValidateSet("ssh-resume", "ssh-takeover")]
     [string[]]$ExtraPatches = @()
 )
 
@@ -2981,7 +2981,10 @@ function Merge-LocaleOverride {
 }
 
 function Patch-SshResume {
-    param([string]$ResourcesPath)
+    param(
+        [string]$ResourcesPath,
+        [switch]$Takeover
+    )
 
     $asarPath = Join-Path $ResourcesPath "app.asar"
 
@@ -3010,11 +3013,23 @@ function Patch-SshResume {
         Write-Warning "ssh-resume：锚点 2 命中 $secondCount 次，已跳过（$targetPath）。"
         return $false
     }
+    # ssh-takeover: skip the refusal of a session another process on the host has open; the host's launcher hands it over
+    $thirdPattern = [regex]'(Math\.abs\([A-Za-z_$][\w$]*\)>[A-Za-z_$][\w$]*&&)(await [A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*,"open",)'
+    if ($Takeover) {
+        $thirdCount = $thirdPattern.Matches($targetText).Count
+        if ($thirdCount -ne 1) {
+            Write-Warning "ssh-takeover：锚点命中 $thirdCount 次，已跳过整个 ssh-resume（$targetPath）。"
+            return $false
+        }
+    }
 
     $patchedText = $targetText.Replace($firstAnchor, 'marks:String.raw`m() { return 0; }; m_orig() {')
     $patchedText = $secondPattern.Replace($patchedText, '${1}4294967296,')
+    if ($Takeover) {
+        $patchedText = $thirdPattern.Replace($patchedText, '${1}!1&&${2}')
+    }
     Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
-    Write-Host "  已应用 ssh-resume：$targetPath" -ForegroundColor Green
+    Write-Host "  已应用 ssh-resume$(if ($Takeover) { ' + ssh-takeover' })：$targetPath" -ForegroundColor Green
     return $true
 }
 
@@ -8498,7 +8513,7 @@ function Install-WindowsLanguagePack {
         # The MSIX app can relaunch during frontend patching. Stop it again before changing app.asar.
         $null = Stop-ClaudeProcesses -RequireStopped
         $usedAsarFrontend = $useDirectAsar -or ($patchTarget.Mode -eq "Asar")
-        $sshResumePatched = ($ExtraPatches -contains "ssh-resume") -and (Patch-SshResume $resourcesPath)
+        $sshResumePatched = ($ExtraPatches -contains "ssh-resume") -and (Patch-SshResume $resourcesPath -Takeover:($ExtraPatches -contains "ssh-takeover"))
         Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync:($usedAsarFrontend -or $sshResumePatched)
 
         if ($useDirectAsar) {

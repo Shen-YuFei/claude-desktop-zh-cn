@@ -98,7 +98,7 @@ CC Switch skills 同步会扫描 `~/.cc-switch/skills` 下包含 `SKILL.md` 的�
 
 支持官网安装包（包括历史 Squirrel 版本与官网 MSIX 包）以及 Scoop（`scoop install extras/claude`）安装。安装器会自动识别当前系统安装的最新版本并跳过历史升级残留的旧版本目录。若安装在非标准自定义路径，可设置环境变量 `CLAUDE_PATH`（或通过参数 `-ClaudePath`）指定目录后运行脚本。
 
-从 PowerShell 安装时，可在命令行末尾加 `-ExtraPatches ssh-resume`。它让 3P 模式下的 SSH `/resume` 列出带 Claude 账号或组织标记的会话文件，并把文件大小上限从 64 MiB 放宽到 4 GiB。仅适用于自己独用的 SSH 主机。主机需要配套启动器，桌面设备也须开启 `claudeCodeProcessWrapperEnabled`。
+从 PowerShell 安装时，可在命令行末尾加 `-ExtraPatches ssh-resume`。它让 3P 模式下的 SSH `/resume` 列出带 Claude 账号或组织标记的会话文件，并把文件大小上限从 64 MiB 放宽到 4 GiB。仅适用于自己独用的 SSH 主机。主机需要配套启动器，桌面设备也须开启 `claudeCodeProcessWrapperEnabled`。再加 `ssh-takeover`（`-ExtraPatches ssh-resume,ssh-takeover`）会跳过“会话已在主机上的其他进程中打开”的拒绝，改由主机启动器先停掉另一边的进程再接管；没有这样的启动器时不要加。
 
 > **关于 Microsoft Store 商店版**：从微软应用商店（Microsoft Store）安装的包受 Windows 内核防篡改保护（Process Trust Label），系统强制禁止改写程序目录文件（管理员提权与接管所有权均无法绕过），因此**不支持直接对微软商店版打补丁**。请卸载商店版，并前往官网下载安装包（`ClaudeSetup.exe`）进行安装，即可正常使用本补丁。
 
