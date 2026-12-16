@@ -276,7 +276,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests/Test-AsarRoundTrip.ps1
 - 上游只要改动了英文原文，条目 id 就会变化，已有译文会对不上，所以升级后“有中文”的条数可能不升反降。
 - 斜杠菜单的中文说明在 `7.x` / `18.x` 会被跳过：`SlashCommandMenuPopupBody` 改写为 memo 缓存形式，不再有唯一锚点，安装器输出 `WARNING` 后保持原文件不变。
 - 欢迎窗口的标题 `Claude for Windows` 按设计保留英文（产品名），同一窗口的副标题和按钮已汉化。
-- `7.x` 起不再包含 `cowork-svc.exe`，安装器会跳过对应的签名校验补丁。
+- `7.x`、`18.x` 不含 `cowork-svc.exe`，安装器会跳过对应的签名校验补丁；`19.x` 又带上了它（已在 `19.28495.1` 上确认），安装器照常修补，卸载时恢复原件。
 
 以上均为词表内容缺口，不是安装器缺陷；补齐词表后覆盖率会随之提升。
 

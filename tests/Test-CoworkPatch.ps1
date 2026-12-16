@@ -165,7 +165,18 @@ try {
     # Test 2: Synthetic ARM64 Go PE detection and patching
     $arm64Svc = Join-Path $resources 'cowork-svc.exe'
     New-SyntheticGoCoworkPe -Path $arm64Svc -IsArm64 $true
+    $originalArm = [IO.File]::ReadAllBytes($arm64Svc)
     Patch-CoworkService $resources "4.23118.0.0"
+
+    # The original must land in the regular backup set, which uninstall restores; the old
+    # init-backup folder was never read back.
+    $backedUp = @(Get-ChildItem -LiteralPath (Get-BackupRoot $resources) -Recurse -Filter 'cowork-svc.exe' -File)
+    if ($backedUp.Count -ne 1 -or $backedUp[0].Directory.Name -eq 'init-backup') {
+        throw "Expected one backup of cowork-svc.exe in the backup set, found: $($backedUp.FullName -join ', ')"
+    }
+    if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($backedUp[0].FullName)) -ne [Convert]::ToBase64String($originalArm)) {
+        throw 'The backed-up cowork-svc.exe is not the original file.'
+    }
 
     $patchedArmBytes = [IO.File]::ReadAllBytes($arm64Svc)
     # Check that BL was replaced with mov w0, #0 (0x00, 0x00, 0x80, 0x52)

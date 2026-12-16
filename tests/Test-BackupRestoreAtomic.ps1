@@ -203,6 +203,23 @@ try {
     Assert-SameFile $backupIon (Join-Path $resources 'ion-dist.asar') 'ion-dist.asar was not restored around the leftover temp files.'
     Assert-SameFile $backupExe $exe 'Claude.exe was not restored around the leftover temp files.'
     Write-Host 'PASS: leftover temp files are ignored and cleaned up.'
+
+    # --- 8. cowork-svc.exe comes back from the backup set or, for old installs, from init-backup ---
+    # Installers before the fix kept the original service in .zh-cn-backups\init-backup, which the
+    # oldest-set pick never reads, so uninstalling left the patched service in place.
+    $svc = Join-Path $resources 'cowork-svc.exe'
+    $legacySvc = Join-Path $resources '.zh-cn-backups\init-backup\cowork-svc.exe'
+    New-Item -ItemType Directory -Path (Split-Path -Parent $legacySvc) -Force | Out-Null
+    [IO.File]::WriteAllText($legacySvc, 'ORIGINAL-SVC-LEGACY')
+    [IO.File]::WriteAllText($svc, 'PATCHED-SVC')
+    Restore-LatestBackup $resources
+    Assert-SameFile $legacySvc $svc 'cowork-svc.exe was not restored from the legacy init-backup folder.'
+    $setSvc = Join-Path $backup 'cowork-svc.exe'
+    [IO.File]::WriteAllText($setSvc, 'ORIGINAL-SVC-SET')
+    [IO.File]::WriteAllText($svc, 'PATCHED-SVC')
+    Restore-LatestBackup $resources
+    Assert-SameFile $setSvc $svc 'The copy in the backup set must win over the legacy init-backup folder.'
+    Write-Host 'PASS: cowork-svc.exe is restored from the backup set or, for old installs, from init-backup.'
 }
 finally {
     if (Test-Path -LiteralPath $temp) {

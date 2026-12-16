@@ -1221,6 +1221,18 @@ function Restore-LatestBackup {
     foreach ($item in $ordered) {
         $problem = $null
         if ($item.File.Length -le 0) {
+    # Older installers kept the original cowork-svc.exe in init-backup, a folder the oldest-set pick above never
+    # chooses, so uninstalling left the patched service behind; restore it from there when the set has no copy.
+    $legacyCowork = Join-Path $root "init-backup\cowork-svc.exe"
+    if ((Test-Path -LiteralPath $legacyCowork -PathType Leaf) -and
+        -not @($plan | Where-Object { $_.Relative -ieq "cowork-svc.exe" }).Count) {
+        $plan.Add([pscustomobject]@{
+                File = Get-Item -LiteralPath $legacyCowork
+                Relative = "cowork-svc.exe"
+                Target = Join-Path $ResourcesPath "cowork-svc.exe"
+                Probe = $null
+            })
+    }
             $problem = "大小为 0"
         }
         elseif ($item.File.FullName -like "*.asar") {
@@ -4097,13 +4109,8 @@ function Patch-CoworkService {
         return @("[ScanOnly] 定位成功 ($archLabel): runService@0x$($runEntry.ToString('X8')) isWindowsService@0x$($wsEntry.ToString('X8')) callSite=0x$($site.ToString('X'))")
     }
 
-    # 备份原始文件
-    $backupDir = Join-Path $backupRoot "init-backup"
-    New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
-    $backupFileTarget = Join-Path $backupDir "cowork-svc.exe"
-    if (-not (Test-Path -LiteralPath $backupFileTarget)) {
-        Copy-Item -LiteralPath $svcPath -Destination $backupFileTarget -Force
-    }
+    # Keep the original in the regular backup set, which Restore-LatestBackup puts back on uninstall.
+    Backup-ModifiedFile $ResourcesPath $svcPath
 
     # 写入补丁
     $stream = [System.IO.File]::Open($svcPath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite)
