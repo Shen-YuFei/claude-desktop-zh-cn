@@ -329,7 +329,7 @@
   ],
   [
     "\"Pinned\"",
-    "\"已固定\""
+    "\"已置顶\""
   ],
   [
     "\"Recents\"",
@@ -5517,7 +5517,7 @@
   ],
   [
     "Added the ability to pin artifacts from the gallery or the artifact viewer, and to filter the gallery to your pinned artifacts.",
-    "新增从图库或 Artifacts 查看器中固定 Artifacts，以及将图库筛选为仅显示你固定的 Artifacts 的功能。"
+    "新增从图库或 Artifacts 查看器中置顶 Artifacts，以及将图库筛选为仅显示你置顶的 Artifacts 的功能。"
   ],
   [
     "Added the extended-thinking switch beside the effort control in the Cowork message box.",
@@ -6029,7 +6029,7 @@
   ],
   [
     "Changed the sidebar's Pinned list to show its first 20 items, with a Show more link for the rest.",
-    "调整了侧边栏的“已固定”列表：默认显示前 20 项，其余内容通过“显示更多”链接查看。"
+    "调整了侧边栏的“已置顶”列表：默认显示前 20 项，其余内容通过“显示更多”链接查看。"
   ],
   [
     "Changed what happens when web fetch isn't available for your organization: Claude now says so instead of retrying and reporting failed fetches.",
@@ -6713,7 +6713,7 @@
   ],
   [
     "Each time it was about configuring the dev environment from scratch. A project with that context pinned might save the repetition.",
-    "每次都是关于从头配置开发环境。把这些背景固定在一个项目中，也许能省去重复提问。"
+    "每次都是关于从头配置开发环境。在项目里置顶这些背景信息，或许就不用每次从头说明。"
   ],
   [
     "Eager bootstrap returned 401/403 (logged out)",
@@ -16241,7 +16241,7 @@
   ],
   [
     "Applies only in third-party mode. Deletion can start soon after the app gets this configuration. Pinned sessions are not exempt. Opening an old chat or Cowork task without continuing it may not keep it.\n\nIt does not delete, for example:\n\n- a session while it is running or open on screen\n- another account's sessions, until that account signs in\n- Code sessions on an SSH host or in WSL\n- Cowork background tasks that the sidebar does not list\n- a Cowork task's live artifacts\n- Claude Code's prompt history, plans and shell snapshots\n\nA value that cannot be read as a whole number of days deletes nothing.\n\nTo keep some people's idle sessions, set all three periods to 3650 days in the configuration that sets their periods.",
-    "仅在第三方模式下适用。应用收到此配置后，删除可能很快就会开始。已固定的会话也不例外。在不继续使用的情况下打开旧的对话或 Cowork 任务，可能无法保留它。\\n\\n例如，它不会删除：\\n\\n- 正在运行或在屏幕上打开的会话\\n- 其他账户的会话，直到该账户登录\\n- SSH 主机上或 WSL 中的 Code 会话\\n- 侧边栏未列出的 Cowork 后台任务\\n- Cowork 任务的实时 Artifacts\\n- Claude Code 的提示历史、计划和 shell 快照\\n\\n无法读取为整数天数的值不会删除任何内容。\\n\\n要保留某些人的空闲会话，请在设置其期限的配置中将全部三个期限设置为 3650 天。"
+    "仅在第三方模式下适用。应用收到此配置后，删除可能很快就会开始。已置顶的会话也不例外。在不继续使用的情况下打开旧的对话或 Cowork 任务，可能无法保留它。\\n\\n例如，它不会删除：\\n\\n- 正在运行或在屏幕上打开的会话\\n- 其他账户的会话，直到该账户登录\\n- SSH 主机上或 WSL 中的 Code 会话\\n- 侧边栏未列出的 Cowork 后台任务\\n- Cowork 任务的实时 Artifacts\\n- Claude Code 的提示历史、计划和 shell 快照\\n\\n无法读取为整数天数的值不会删除任何内容。\\n\\n要保留某些人的空闲会话，请在设置其期限的配置中将全部三个期限设置为 3650 天。"
   ],
   [
     "- **File tools** refuse most reads outside the session folder and any \\`allowedWorkspaceFolders\\`, in every permission mode.\n- **Shell commands:** where Claude Code's sandbox runs (see \\`allowedWorkspaceFolders\\`), most reads in the home folder and other user folders are refused. Elsewhere, Claude Code asks for approval when it recognizes such a read. It cannot see what a running script or other program reads.\n- **Users** can re-open folders, even their whole home folder, in their own Claude Code settings.\n\nThe user's git configuration files stay readable, and they can hold credentials. If the app cannot download its Claude Code, sessions may run on an older copy without this block.\n\nClaude Code's own managed settings win by default.",
@@ -16789,7 +16789,7 @@
   ],
   [
     "Applies only in third-party mode. Deletion can start soon after the app gets this configuration. Pinned sessions are not exempt. Opening an old chat or Cowork task without continuing it may not keep it.\n\nIt does not delete, for example:\n\n- a session while it is running or open on screen\n- another account's sessions, until that account signs in\n- SSH and WSL Code sessions, unless a separate setting adds them\n- Cowork background tasks that the sidebar does not list\n- a Cowork task's artifacts\n- Claude Code's prompt history, plans and shell snapshots\n\nA value that cannot be read deletes nothing.\n\nTo keep some people's idle sessions, set all three periods to 3650 days in the configuration that sets their periods.",
-    "仅在第三方模式下生效。应用收到此配置后，可能很快开始删除。已固定的会话也会删除。仅打开旧对话或 Cowork 任务而没有继续使用，可能无法保留它。\n\n例如，以下内容不会被删除：\n\n- 正在运行或打开的会话\n- 其他账户的会话，在对应账户登录前予以保留\n- SSH 和 WSL 中的 Code 会话，除非另有设置将它们纳入清理\n- 侧边栏未列出的 Cowork 后台任务\n- Cowork 任务生成的 Artifacts\n- Claude Code 的提示词历史、计划和 shell 快照\n\n无法读取配置值时，不会删除任何内容。\n\n如需保留部分人员的不活跃会话，请在适用于这些人员的配置中，将三项保留期限均设为 3650 天。"
+    "仅在第三方模式下生效。应用收到此配置后，可能很快开始删除。已置顶的会话也会删除。仅打开旧对话或 Cowork 任务而没有继续使用，可能无法保留它。\n\n例如，以下内容不会被删除：\n\n- 正在运行或打开的会话\n- 其他账户的会话，在对应账户登录前予以保留\n- SSH 和 WSL 中的 Code 会话，除非另有设置将它们纳入清理\n- 侧边栏未列出的 Cowork 后台任务\n- Cowork 任务生成的 Artifacts\n- Claude Code 的提示词历史、计划和 shell 快照\n\n无法读取配置值时，不会删除任何内容。\n\n如需保留部分人员的不活跃会话，请在适用于这些人员的配置中，将三项保留期限均设为 3650 天。"
   ],
   [
     "In an MDM profile of only app-behavior keys, the app ignores user or server values that could undo this key. Set any you use in MDM. [See which](https://claude.com/docs/third-party/claude-desktop/mdm#update-keys-and-managed-precedence).",

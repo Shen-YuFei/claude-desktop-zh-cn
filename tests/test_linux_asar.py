@@ -159,7 +159,7 @@ class LinuxAsarPatcherTests(unittest.TestCase):
         self.assertTrue(
             mapping[
                 "仅在第三方模式下生效。应用收到此配置后，可能很快开始删除。"
-                "已固定的会话也会删除。仅打开旧对话或 Cowork 任务而没有继续使用，可能无法保留它。"
+                "已置顶的会话也会删除。仅打开旧对话或 Cowork 任务而没有继续使用，可能无法保留它。"
             ].startswith("Applies only in third-party mode.")
         )
         self.assertEqual(fragments["）。"], ").")

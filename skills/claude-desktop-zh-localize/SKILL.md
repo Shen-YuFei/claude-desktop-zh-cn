@@ -120,15 +120,19 @@ python3 -m py_compile scripts/patch_claude_zh_cn.py scripts/patch_linux_asar.py
 | plugin / skill | 插件 / 技能 | 外掛程式 / 技能 | 插件 / 技能 |
 | import / export | 导入 / 导出 | 匯入 / 匯出 | 匯入 / 匯出 |
 | sign out | 退出登录 | 登出 | 登出 |
-| account | 账号 | 帳號 | 帳戶 |
+| account | 账户 | 帳戶 | 帳戶 |
 | archive | 归档 | 封存 | 封存 |
 | group | 分组 | 群組 | 分組 |
 | token | 令牌 | 權杖 | 權杖 |
 | memory | 记忆 | 記憶 | 記憶 |
-| sandbox | 沙箱 | 沙箱 | 沙箱 |
+| sandbox | 沙盒 | 沙盒 | 沙盒 |
+| pin / pinned / unpin | 置顶 / 已置顶 / 取消置顶 | 置頂 / 已置頂 / 取消置頂 | 置頂 / 已置頂 / 取消置頂 |
+| Cowork / Claude（原 Cowork 功能） | Claude（按原文） | Claude（按原文） | Claude（按原文） |
 | create | 创建 | 建立 | 創建 |
 | rename | 重命名 | 重新命名 | 重新命名 |
 | sidebar | 侧边栏 | 側邊欄 | 側邊欄 |
 | learn more | 了解更多 | 深入了解 | 了解更多 |
+
+以当前版本的英文用词为准。界面已改称 Claude 的文案沿用 Claude。英文仍写 Cowork 的文案、服务名和内部标识保留 Cowork。
 
 不确定的术语先在现有词表里 `grep` 既有译法，保持一致优先。
