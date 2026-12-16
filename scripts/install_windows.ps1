@@ -207,6 +207,8 @@ function Read-InteractiveSelection {
 
     Write-Host ""
     if ($selectedAction -eq "install") {
+        # The cleanup restores Claude's files, so it runs under the installer lock like the install itself.
+        Enter-InstallerLock
         # 预清理只用于“先恢复旧补丁再安装”。它需要定位已安装的 Claude，
         # 定位失败时不能让整个安装器退出（issue #199：闪退），只提示后继续，
         # 由后面的安装步骤给出更准确的错误。
@@ -9349,8 +9351,28 @@ function Invoke-PreInstallCleanup {
     Uninstall-WindowsLanguagePack
 }
 
+function Enter-InstallerLock {
+    # One installer at a time, so that two runs never restore and patch Claude's files at once. The auto-repatch task
+    # can start during a manual run, so every step that changes the files, the cleanup before an install included,
+    # runs under the lock.
+    if ($script:InstallerMutex) {
+        return
+    }
+    $mutex = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
+    try {
+        if (-not $mutex.WaitOne(0)) {
+            $mutex.Dispose()
+            # Exit with 1 rather than 0, so that a caller such as the auto-repatch task sees that nothing was done.
+            throw "另一个安装进程正在运行，请等待其完成后再试。"
+        }
+    } catch [System.Threading.AbandonedMutexException] {
+        # 上一个进程异常退出，锁已释放，继续执行
+    }
+    $script:InstallerMutex = $mutex
+}
+
 $LanguageCode = $Language
-$installerMutex = $null
+$exitCode = 1
 
 try {
     # 交互选择也必须放在 try 里（issue #199）：选择阶段抛异常（例如检测不到
@@ -9363,20 +9385,8 @@ try {
         $LanguageCode = $Language
     }
 
-    # One installer at a time, so that two runs never restore and patch Claude's files at once. The lock covers the
-    # whole action, the cleanup before an install included, as the auto-repatch task can start during a manual run.
     if ($Action -in @("install", "uninstall", "apply-config")) {
-        $installerMutex = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
-        try {
-            if (-not $installerMutex.WaitOne(0)) {
-                $installerMutex.Dispose()
-                $installerMutex = $null
-                # Exit with 1 rather than 0, so that a caller such as the auto-repatch task sees that nothing was done.
-                throw "另一个安装进程正在运行，请等待其完成后再试。"
-            }
-        } catch [System.Threading.AbandonedMutexException] {
-            # 上一个进程异常退出，锁已释放，继续执行
-        }
+        Enter-InstallerLock
     }
 
     switch ($Action) {
@@ -9407,12 +9417,7 @@ try {
     }
 
     Stop-InstallLog
-    if ($Interactive) {
-        # 成功后也留一个停顿，否则管理员窗口会瞬间关闭，用户看不到结果（issue #199）
-        Write-Host ""
-        [void](Read-Host "操作完成，按 Enter 关闭此窗口")
-    }
-    exit 0
+    $exitCode = 0
 }
 catch {
     Write-Host ""
@@ -9424,14 +9429,23 @@ catch {
         Write-Host "[错误] 详细日志已写入: $($script:InstallLogPath)" -ForegroundColor Red
     }
     Stop-InstallLog
-    if ($Interactive) {
-        [void](Read-Host "安装未完成，按 Enter 退出")
-    }
-    exit 1
 }
 finally {
-    if ($installerMutex) {
-        $installerMutex.ReleaseMutex()
-        $installerMutex.Dispose()
+    if ($script:InstallerMutex) {
+        $script:InstallerMutex.ReleaseMutex()
+        $script:InstallerMutex.Dispose()
     }
 }
+
+# Pause only once the lock is released, so that a window left open does not hold off the auto-repatch task.
+if ($Interactive) {
+    if ($exitCode -eq 0) {
+        # 成功后也留一个停顿，否则管理员窗口会瞬间关闭，用户看不到结果（issue #199）
+        Write-Host ""
+        [void](Read-Host "操作完成，按 Enter 关闭此窗口")
+    }
+    else {
+        [void](Read-Host "安装未完成，按 Enter 退出")
+    }
+}
+exit $exitCode
