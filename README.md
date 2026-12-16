@@ -100,6 +100,10 @@ CC Switch skills 同步会扫描 `~/.cc-switch/skills` 下包含 `SKILL.md` 的�
 
 从 PowerShell 安装时，可在命令行末尾加 `-ExtraPatches ssh-resume`。它让 3P 模式下的 SSH `/resume` 列出带 Claude 账号或组织标记的会话文件，并把文件大小上限从 64 MiB 放宽到 4 GiB。仅适用于自己独用的 SSH 主机。主机需要配套启动器，桌面设备也须开启 `claudeCodeProcessWrapperEnabled`。再加 `ssh-takeover`（`-ExtraPatches ssh-resume,ssh-takeover`）会跳过“会话已在主机上的其他进程中打开”的拒绝，改由主机启动器先停掉另一边的进程再接管；没有这样的启动器时不要加。另有 `quiet-notices`，屏蔽两条对这类主机会话没有用的提示：一是“本机的技能、插件和 MCP 服务器在此主机的会话里不可用”（每次重启桌面版后每个会话都会再报一次）；二是会话文件夹不是 Git 仓库时，每轮跑过命令都会出现的“查看更改 · 部分更改可能未列出”卡片（这种文件夹里桌面版本来就读不到改动）。3P 模式没有账号时，界面用 Windows 登录名称呼你；加 `-DisplayName "名字"` 可改成别的名字，只影响界面显示。加 `nickname` 则在“设置 → 帐号 → 个人资料”里多一栏昵称，填了就覆盖侧边栏、账户菜单和问候语里的称呼（存在本机，改完立即生效）。加 `resident-clawd` 会让新建会话时趴在消息框右上角的 Clawd 在对话开始后继续留着，并用桌面版自带的像素 Clawd 动画表示会话状态。这些动画取自桌面版断网时显示的小游戏，安装时从本机的 app.asar 读取。Claude 开始一轮工作时它跳一下，之后轮流在笔记本上打字、思考、在台式机前打字、东张西望；等你批准操作时它指着批准卡片，Claude 向你提问时招手，等你确认计划时头顶亮起灯泡；会话启动时横着走，重新连接时奔跑，正在停止时转身，出错时先捂脸再晕头转向；被你中途停下的一轮结束后它会失望。一轮顺利结束时按这一轮的时长庆祝，从兴奋、跳舞、霹雳舞到彩带，最长的一档放出小游戏通关时的火花、彩带和舞蹈。闲着时它偶尔摇摆、冥想、跳草裙舞或原地踱步。动作只在一段播完时切换，每个状态至少停留两秒，不会来回闪烁；闲着时的小动作和庆祝遇到新状态会马上让开。原有的互动照旧：点它会重播当前动作，拖起来能甩出去，放着不动会打盹。加 `footer-mode` 会把对话中的权限模式切换放回消息框下方那一行，排在模型和上下文用量之间，点开就是桌面版自己的权限模式菜单。桌面版启用新版消息框布局后会把它收进“+”和“/”菜单，只在非默认模式时于模型旁显示一个标签；加了之后这个标签由切换按钮代替。
 
+加 `-ConfigFile 路径` 会在安装时把这个 JSON 文件顶层的各项合并进当前生效的第三方配置（`%LOCALAPPDATA%\Claude-3p\configLibrary` 里正在使用的那份；还没有配置时新建一份），文件里没写的键保持原样。因此文件里可以只放网关地址、模型列表、默认思考强度、组织指令、SSH 主机等，不放密钥，密钥仍在桌面版的配置窗口里填；重装电脑后用同一个文件就能一步恢复这些设置。只改配置、不重装补丁时运行 `install_windows.ps1 apply-config -ConfigFile 路径`，它会先关闭桌面版，写完再重新打开。
+
+加 `-AutoRepatch` 会在安装完成后登记计划任务 `ClaudeDesktopZhCn-AutoRepatch`，只适用于官网 MSIX 安装。MSIX 版自动更新时会装进一个新的版本目录，原来的补丁不会带过去。这个任务在登录时和之后每 10 分钟检查一次：当前版本目录里没有补丁，就按这次安装的语言、`-ExtraPatches` 和 `-DisplayName` 重新安装，装完照常重启桌面版。任务以管理员权限运行，运行的是安装时复制到 `C:\Program Files\ClaudeDesktopZhCn` 的脚本副本（只有管理员能改），不是你下载的这一份。同一版本连续失败三次后不再重试；结果记在该目录的 `auto-repatch-state.json`，最近一次重装的日志是 `install-windows.log`。补丁脚本本身更新后（例如新版桌面版需要新的锚点），要用新脚本加 `-AutoRepatch` 重装一次，任务才会改用新副本。卸载补丁（选项 `2` 或 `uninstall`）会同时移除这个任务和副本。
+
 > **关于 Microsoft Store 商店版**：从微软应用商店（Microsoft Store）安装的包受 Windows 内核防篡改保护（Process Trust Label），系统强制禁止改写程序目录文件（管理员提权与接管所有权均无法绕过），因此**不支持直接对微软商店版打补丁**。请卸载商店版，并前往官网下载安装包（`ClaudeSetup.exe`）进行安装，即可正常使用本补丁。
 
 ### Linux（官方 deb 包 / Fedora 等 RPM 发行版）
@@ -258,7 +262,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests/Test-AsarRoundTrip.ps1
 
 ## 注意事项
 
-- Claude Desktop 更新可能覆盖补丁。建议先恢复补丁，再更新 Claude Desktop，最后使用本项目最新版本重新安装。
+- Claude Desktop 更新可能覆盖补丁。建议先恢复补丁，再更新 Claude Desktop，最后使用本项目最新版本重新安装。官网 MSIX 版也可在安装时加 `-AutoRepatch`，由计划任务在更新后自动重装（见上文 Windows 一节）。
 - Linux 支持官方 deb 包与 claude-desktop-rpm（Fedora 等 RPM 发行版），并以 Claude Desktop 5.x 为基准；4.x 可安装中文前端，但菜单栏与官方账号页可能回落英文。AppImage、Flatpak、Snap 等安装方式的目录结构不同，暂不支持。
 - macOS 和 Windows 不再改写在线账号页面的 DOM 翻译；这部分已由 Claude 官方原生提供中文。Windows `4.29+` 只重建第三方模式所用前端所在的 `ion-dist.asar`，并就地改写 `app.asar` 补入桌面词库以汉化主进程菜单。Linux 重建第三方前端 `ion-dist.asar`，并在可用时补全 `app.asar` 内的官方中文壳层词表。官方账号的在线界面由 Claude 原生提供中文。
 

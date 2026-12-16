@@ -7,7 +7,7 @@ param(
     [switch]$Interactive,
 
     [Parameter(Position = 0)]
-    [ValidateSet("install", "uninstall", "disable-updates", "enable-updates", "sync-skills", "unsync-skills")]
+    [ValidateSet("install", "uninstall", "apply-config", "disable-updates", "enable-updates", "sync-skills", "unsync-skills")]
     [string]$Action = "install",
 
     [Parameter(Position = 1)]
@@ -29,7 +29,13 @@ param(
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
-    [string]$DisplayName = ""
+    [string]$DisplayName = "",
+
+    # A JSON object whose top-level keys install and apply-config merge into the applied third-party configuration.
+    [string]$ConfigFile = "",
+
+    # Register a scheduled task that reinstalls the patch with these options after a Desktop update replaces it.
+    [switch]$AutoRepatch
 )
 
 $ErrorActionPreference = "Stop"
@@ -58,6 +64,8 @@ $script:InstallLogPath = $null
 $script:InstallTranscriptStarted = $false
 $script:PreInstallCleanupDone = $false
 $script:SkipFrontendFileBackups = $false
+$script:ConfigOverrides = $null
+$script:AutoRepatchTaskName = "ClaudeDesktopZhCn-AutoRepatch"
 
 $script:ExplicitClaudePath = ""
 if ($ClaudePath) { $script:ExplicitClaudePath = $ClaudePath }
@@ -1213,14 +1221,6 @@ function Restore-LatestBackup {
         }
         $plan.Add([pscustomobject]@{ File = $file; Relative = $relative; Target = $target; Probe = $null })
     }
-    # Claude.exe 内嵌了 ASAR 头哈希，放在两个 asar 之后恢复，缩短两者不一致的时间窗口。
-    $ordered = @($plan | Sort-Object { $_.Relative.StartsWith("_app\", [System.StringComparison]::OrdinalIgnoreCase) })
-
-    # 动任何目标之前先把整个备份集检查一遍：备份本身不完整时（旧版安装器被打断留下的
-    # 0 字节 / 尾部全零文件），恢复它只会把还能用的安装覆盖成坏掉的，所以直接中止。
-    foreach ($item in $ordered) {
-        $problem = $null
-        if ($item.File.Length -le 0) {
     # Older installers kept the original cowork-svc.exe in init-backup, a folder the oldest-set pick above never
     # chooses, so uninstalling left the patched service behind; restore it from there when the set has no copy.
     $legacyCowork = Join-Path $root "init-backup\cowork-svc.exe"
@@ -1233,6 +1233,14 @@ function Restore-LatestBackup {
                 Probe = $null
             })
     }
+    # Claude.exe 内嵌了 ASAR 头哈希，放在两个 asar 之后恢复，缩短两者不一致的时间窗口。
+    $ordered = @($plan | Sort-Object { $_.Relative.StartsWith("_app\", [System.StringComparison]::OrdinalIgnoreCase) })
+
+    # 动任何目标之前先把整个备份集检查一遍：备份本身不完整时（旧版安装器被打断留下的
+    # 0 字节 / 尾部全零文件），恢复它只会把还能用的安装覆盖成坏掉的，所以直接中止。
+    foreach ($item in $ordered) {
+        $problem = $null
+        if ($item.File.Length -le 0) {
             $problem = "大小为 0"
         }
         elseif ($item.File.FullName -like "*.asar") {
@@ -7884,6 +7892,55 @@ function Set-ThirdPartyConfigAutoUpdates {
     return $true
 }
 
+function Read-ThirdPartyConfigFile {
+    param([string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        throw "找不到配置文件: $Path"
+    }
+    $value = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($value -isnot [pscustomobject]) {
+        throw "配置文件的顶层必须是 JSON 对象: $Path"
+    }
+    return $value
+}
+
+function Merge-ThirdPartyConfig {
+    param([pscustomobject]$Overrides)
+
+    # Desktop applies configLibrary\<appliedId>.json. Keys the overrides do not name, the gateway key above all,
+    # keep their values; a machine without a configured library gets a new one where Desktop keeps it.
+    $libraryPaths = @(Get-ExistingThirdPartyConfigLibraryPaths)
+    if ($libraryPaths.Count -eq 0) {
+        $localAppData = if ($env:CLAUDE_ZH_ORIGINAL_LOCALAPPDATA) { $env:CLAUDE_ZH_ORIGINAL_LOCALAPPDATA } else { $env:LOCALAPPDATA }
+        $libraryPaths = @(Join-Path $localAppData "Claude-3p\configLibrary")
+    }
+
+    foreach ($configLibrary in $libraryPaths) {
+        $metaPath = Join-Path $configLibrary "_meta.json"
+        $meta = Get-JsonObjectOrBackup $metaPath
+        $configId = ""
+        if ($meta.PSObject.Properties.Name -contains "appliedId") {
+            $configId = ([string]$meta.appliedId).Trim()
+        }
+        if (-not $configId) {
+            $configId = [guid]::NewGuid().ToString()
+        }
+
+        $configPath = Join-Path $configLibrary "$configId.json"
+        $config = Get-JsonObjectOrBackup $configPath
+        foreach ($property in $Overrides.PSObject.Properties) {
+            Add-OrSetJsonProperty $config $property.Name $property.Value
+        }
+        Ensure-ConfigLibraryEntry $meta $configId
+
+        New-Item -ItemType Directory -Path $configLibrary -Force | Out-Null
+        Save-JsonNoBom $configPath $config
+        Save-JsonNoBom $metaPath $meta
+        Write-Host "  已写入 $(@($Overrides.PSObject.Properties).Count) 项 3P 配置: $configPath" -ForegroundColor Green
+    }
+}
+
 function Get-ClaudePolicyRegistryPath {
     $sid = [string]$env:CLAUDE_ZH_ORIGINAL_USER_SID
     if ($sid -and (Test-Path "Registry::HKEY_USERS\$sid")) {
@@ -8904,6 +8961,81 @@ function Restart-Claude {
     Write-Host "  [警告] 未找到 Claude.exe，请手动启动 Claude Desktop。" -ForegroundColor DarkYellow
 }
 
+function Get-AutoRepatchRoot {
+    return Join-Path $env:ProgramFiles "ClaudeDesktopZhCn"
+}
+
+function Register-AutoRepatch {
+    param([string]$ClaudePath)
+
+    # Only an MSIX install updates into a new package folder that a later check can find again by package name.
+    $normalized = ([string]$ClaudePath).TrimEnd('\', '/')
+    $package = Get-ClaudeAppxPackages |
+        Where-Object { $_.InstallLocation -and (([string]$_.InstallLocation).TrimEnd('\', '/') -ieq $normalized) } |
+        Select-Object -First 1
+    if (-not $package) {
+        Write-Host "  [提示] 更新后自动重打只支持 MSIX 安装，已跳过登记。" -ForegroundColor DarkYellow
+        return
+    }
+
+    # The task runs elevated, so it runs a copy only administrators can change, not this checkout, which usually
+    # sits in a folder that anything running as the user can write.
+    $root = Get-AutoRepatchRoot
+    $source = Split-Path -Parent $PSScriptRoot
+    if ([System.IO.Path]::GetFullPath($source).TrimEnd('\') -ine [System.IO.Path]::GetFullPath($root).TrimEnd('\')) {
+        New-Item -ItemType Directory -Path $root -Force | Out-Null
+        foreach ($name in @("scripts", "resources")) {
+            $target = Join-Path $root $name
+            if (Test-Path -LiteralPath $target) {
+                Remove-Item -LiteralPath $target -Recurse -Force
+            }
+            Copy-Item -LiteralPath (Join-Path $source $name) -Destination $target -Recurse -Force
+        }
+    }
+    Save-JsonNoBom (Join-Path $root "auto-repatch.json") ([ordered]@{
+            PackageName = [string]$package.Name
+            Language = $LanguageCode
+            ExtraPatches = @($ExtraPatches)
+            DisplayName = $DisplayName
+        })
+    # A new registration starts a new count of attempts.
+    Remove-Item -LiteralPath (Join-Path $root "auto-repatch-state.json") -Force -ErrorAction SilentlyContinue
+
+    $sid = [string]$env:CLAUDE_ZH_ORIGINAL_USER_SID
+    $user = if ($sid) {
+        (New-Object System.Security.Principal.SecurityIdentifier $sid).Translate([System.Security.Principal.NTAccount]).Value
+    }
+    else {
+        [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+    }
+    # conhost --headless gives the check a console without a window, so the runs every ten minutes stay out of sight.
+    $checker = Join-Path $root "scripts\auto-repatch.ps1"
+    $action = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR "System32\conhost.exe") `
+        -Argument "--headless powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$checker`""
+    $triggers = @(
+        (New-ScheduledTaskTrigger -AtLogOn -User $user),
+        (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 10))
+    )
+    $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+        -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+    Register-ScheduledTask -TaskName $script:AutoRepatchTaskName -Action $action -Trigger $triggers `
+        -Principal $principal -Settings $settings -Force | Out-Null
+    Write-Host "  已登记计划任务 $($script:AutoRepatchTaskName)：登录时和每 10 分钟检查一次，$($package.Name) 更新后自动重打补丁（运行 $root 下的副本）" -ForegroundColor Green
+}
+
+function Unregister-AutoRepatch {
+    if (Get-ScheduledTask -TaskName $script:AutoRepatchTaskName -ErrorAction SilentlyContinue) {
+        Unregister-ScheduledTask -TaskName $script:AutoRepatchTaskName -Confirm:$false
+        Write-Host "  已移除计划任务 $($script:AutoRepatchTaskName)" -ForegroundColor Green
+    }
+    $root = Get-AutoRepatchRoot
+    if (Test-Path -LiteralPath $root) {
+        Remove-Item -LiteralPath $root -Recurse -Force
+        Write-Host "  已删除自动重打副本: $root" -ForegroundColor Green
+    }
+}
+
 function Install-WindowsLanguagePack {
     $label = Get-LanguageLabel $LanguageCode
 
@@ -9057,6 +9189,15 @@ function Install-WindowsLanguagePack {
 
         Write-Step "[7/7] 写入用户语言配置"
         Set-ClaudeLocale $runtimeLocale
+
+        if ($script:ConfigOverrides) {
+            Write-Step "写入 3P 配置"
+            Merge-ThirdPartyConfig $script:ConfigOverrides
+        }
+        if ($AutoRepatch) {
+            Write-Step "登记更新后自动重打"
+            Register-AutoRepatch $claudePath
+        }
 
         Write-Step "重启 Claude Desktop"
         Restart-Claude $claudePath
@@ -9235,10 +9376,25 @@ try {
 
     switch ($Action) {
         "install" {
+            # Read the configuration first, so that a bad file stops the run before anything is patched.
+            if ($ConfigFile) { $script:ConfigOverrides = Read-ThirdPartyConfigFile $ConfigFile }
             Invoke-PreInstallCleanup
             Install-WindowsLanguagePack
         }
-        "uninstall" { Uninstall-WindowsLanguagePack }
+        "uninstall" {
+            # Remove the task first, so that nothing patches Desktop again while or after it is restored.
+            Unregister-AutoRepatch
+            Uninstall-WindowsLanguagePack
+        }
+        "apply-config" {
+            if (-not $ConfigFile) { throw "apply-config 需要用 -ConfigFile 指定配置文件。" }
+            $overrides = Read-ThirdPartyConfigFile $ConfigFile
+            # Desktop holds its configuration in memory and can write it back, so change the file only while it is closed.
+            Stop-ClaudeProcesses -RequireStopped
+            Merge-ThirdPartyConfig $overrides
+            Restart-Claude (Get-ClaudeResourcesPath)["App"]
+            Start-CoworkVMService
+        }
         "disable-updates" { Set-ClaudeAutoUpdates $false }
         "enable-updates" { Set-ClaudeAutoUpdates $true }
         "sync-skills" { Sync-CCSwitchSkills }
