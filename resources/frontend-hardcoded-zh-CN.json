@@ -2069,7 +2069,7 @@
   ],
   [
     "Higher effort means more thorough responses, but takes longer and uses your limits faster.",
-    "更高的思考深度会带来更全面的回答，但耗时更久，也会更快消耗你的额度。"
+    "更高的推理强度会带来更全面的回答，但耗时更久，也会更快消耗你的额度。"
   ],
   [
     "May use excessive tokens resulting in long response times and may hit token limits. Use sparingly for the hardest tasks.",
@@ -3401,11 +3401,11 @@
   ],
   [
     "When true, each new conversation or task starts on the default model, and a person’s model and effort changes are no longer saved as their default.",
-    "开启后，每个新对话或任务都以默认模型启动，且个人选择的模型与投入度不再保存为默认值。"
+    "开启后，每个新对话或任务都以默认模型启动，且个人选择的模型与推理强度不再保存为默认值。"
   ],
   [
     "When true, each new conversation or task starts on the default model, and a person's model and effort changes are no longer saved as their default.",
-    "开启后，每个新对话或任务都以默认模型启动，且个人选择的模型与投入度不再保存为默认值。"
+    "开启后，每个新对话或任务都以默认模型启动，且个人选择的模型与推理强度不再保存为默认值。"
   ],
   [
     "Show estimated cost",
@@ -3469,7 +3469,7 @@
   ],
   [
     "Default model effort",
-    "默认模型投入度"
+    "默认模型推理强度"
   ],
   [
     "Network proxy",
@@ -5397,7 +5397,7 @@
   ],
   [
     "Added in-session effort and thinking controls for local Cowork projects.",
-    "本地 Cowork 项目新增了会话内的强度和思考控制。"
+    "本地 Cowork 项目新增了会话内的推理强度和思考控制。"
   ],
   [
     "Added inline playback for video outputs in the file pane, with thumbnails in the chat.",
@@ -5521,7 +5521,7 @@
   ],
   [
     "Added the extended-thinking switch beside the effort control in the Cowork message box.",
-    "在 Cowork 消息框中，思考强度控件旁新增了扩展思考开关。"
+    "在 Cowork 消息框中，推理强度控件旁新增了扩展思考开关。"
   ],
   [
     "Added the Files panel to remote and SSH sessions — search the session's files and open them in the viewer — plus a Show in Files button in the file viewer.",
@@ -5529,7 +5529,7 @@
   ],
   [
     "Added the five-level effort selector for Claude Opus 5 in the model picker. Extended thinking is always on for Opus 5.",
-    "新增模型选择器中 Claude Opus 5 的五级强度选择器。Opus 5 始终开启扩展思考。"
+    "新增模型选择器中 Claude Opus 5 的五级推理强度选择器。Opus 5 始终开启扩展思考。"
   ],
   [
     "Added the health-data consent dialog and the Microsoft 365 work-account notice before a connector is added from a chat suggestion or the suggested-connectors card.",
@@ -5553,7 +5553,7 @@
   ],
   [
     "Added Ultracode to the effort slider, which selects the highest effort level and turns on dynamic workflows for the session.",
-    "强度滑块新增 Ultracode，选择后将使用最高强度级别，并为该会话开启动态工作流。"
+    "推理强度滑块新增 Ultracode，选择后将使用最高推理强度级别，并为该会话开启动态工作流。"
   ],
   [
     "Adds the account, the deal stage, and the last touch",
@@ -5977,7 +5977,7 @@
   ],
   [
     "Changed Max effort to apply to the current session only, as in the Claude Code CLI, so new sessions no longer start at Max, and fixed changing the effort level in an open session also changing which model new sessions start on.",
-    "调整了“最大”思考强度，使其仅作用于当前会话（与 Claude Code CLI 一致），新会话不再默认以“最大”开始；并修复了在已打开的会话中更改思考强度时，也会改变新会话所用模型的问题。"
+    "调整了“最高”推理强度，使其仅作用于当前会话（与 Claude Code CLI 一致），新会话不再默认以“最高”开始；并修复了在已打开的会话中更改推理强度时，也会改变新会话所用模型的问题。"
   ],
   [
     "Changed messages sent while Claude is still replying: they now wait in the conversation looking like sent messages, the first waiting message offers Send now, which stops the current reply and sends it next, and Cmd/Ctrl+Enter sends your message right away, interrupting the current turn.",
@@ -15065,7 +15065,7 @@
   ],
   [
     "The host sets the effort of a session that names none, and tells Desktop what to preselect",
-    "未指定投入度的会话由主机设定，并告知桌面版预选哪一档"
+    "未指定推理强度的会话由主机设定，并告知桌面版预选哪一档"
   ],
   [
     "Desktop itself asks the person's computer to stay awake, and shows the keep-awake switches",
@@ -15841,7 +15841,7 @@
   ],
   [
     "- A user's own effort choice for that model still applies, unless `alwaysStartWithDefaultModel` is on.\\n- A level that the model does not offer becomes the nearest lower level, or its lowest if none is lower.\\n- In Code, the `CLAUDE_CODE_EFFORT_LEVEL` environment variable or `effortLevel` in Claude Code's settings takes priority.\\n\\nWithout `inferenceModels`, the default model is the first one your endpoint returns.",
-    "- 用户自身对该模型的强度选择仍然有效，除非开启了 `alwaysStartWithDefaultModel`。\\n- 模型未提供的强度级别会自动转换为相邻的较低级别；如果没有更低级别则转换为其最低级别。\\n- 在 Code 中，`CLAUDE_CODE_EFFORT_LEVEL` 环境变量或 Claude Code 设置中的 `effortLevel` 具有最高优先级。\\n\\n未设置 `inferenceModels` 时，默认模型为你的端点返回的第一个模型。"
+    "- 用户自身对该模型的推理强度选择仍然有效，除非开启了 `alwaysStartWithDefaultModel`。\\n- 模型未提供的推理强度级别会自动转换为相邻的较低级别；如果没有更低级别则转换为其最低级别。\\n- 在 Code 中，`CLAUDE_CODE_EFFORT_LEVEL` 环境变量或 Claude Code 设置中的 `effortLevel` 具有最高优先级。\\n\\n未设置 `inferenceModels` 时，默认模型为你的端点返回的第一个模型。"
   ],
   [
     "The estimate is in USD. `inferenceModelPricingMultiplier` and `inferenceModelPricing` adjust it, and are ignored while this is off.\\n\\nModel IDs that cannot be matched to a Claude model, such as an opaque gateway alias, are left out until `inferenceModelPricing` gives them a rate.\\n\\nA `modelPricing` in Claude Code's managed settings takes priority over all three keys.",
@@ -17573,11 +17573,11 @@
   ],
   [
     "- A user's own effort choice for that model still applies, unless `alwaysStartWithDefaultModel` is on.\\n- A level that the model does not offer becomes the nearest lower level, or its lowest if none is lower.\\n- In Code, the `CLAUDE_CODE_EFFORT_LEVEL` environment variable or `effortLevel` in Claude Code's settings takes priority.\\n\\nWithout `inferenceModels`, the default model is the first one in the picker.",
-    "- 用户为该模型选择的强度仍然有效，除非已开启 `alwaysStartWithDefaultModel`。\\n- 模型不支持的级别会降至最接近的较低级别。没有更低级别时，使用最低级别。\\n- 在 Code 中，`CLAUDE_CODE_EFFORT_LEVEL` 环境变量或 Claude Code 设置中的 `effortLevel` 优先。\\n\\n未设置 `inferenceModels` 时，默认模型为选择器中的第一项。"
+    "- 用户为该模型选择的推理强度仍然有效，除非已开启 `alwaysStartWithDefaultModel`。\\n- 模型不支持的级别会降至最接近的较低级别。没有更低级别时，使用最低级别。\\n- 在 Code 中，`CLAUDE_CODE_EFFORT_LEVEL` 环境变量或 Claude Code 设置中的 `effortLevel` 优先。\\n\\n未设置 `inferenceModels` 时，默认模型为选择器中的第一项。"
   ],
   [
     "On unless set to `false`. The app fetches Anthropic's signed catalog from `downloads.claude.ai`, or from `modelCatalogUrl` if that is set. The catalog never changes which models are offered. On the Claude API without `inferenceModels`, it names the default model (the bundled copy does when off).\\n\\nWhen off, the app makes no catalog request. A model released after the installed version may then show no effort options until the app is updated.",
-    "除非设为 `false`，否则开启。应用会从 `downloads.claude.ai` 获取 Anthropic 签名的目录。若设置了 `modelCatalogUrl`，则从该地址获取。目录不会改变可用模型。在 Claude API 上未设置 `inferenceModels` 时，目录会指定默认模型。关闭时由应用内置的目录指定。\\n\\n关闭时，应用不会请求目录。现有应用版本发布之后推出的模型，可能要等应用更新后才会显示强度选项。"
+    "除非设为 `false`，否则开启。应用会从 `downloads.claude.ai` 获取 Anthropic 签名的目录。若设置了 `modelCatalogUrl`，则从该地址获取。目录不会改变可用模型。在 Claude API 上未设置 `inferenceModels` 时，目录会指定默认模型。关闭时由应用内置的目录指定。\\n\\n关闭时，应用不会请求目录。现有应用版本发布之后推出的模型，可能要等应用更新后才会显示推理强度选项。"
   ],
   [
     "- `available` (default): users install from Plugins \\u2192 Discover.\\n- `auto_install`: installs the marketplace\\u2019s plugins, also later ones. A plugin that a user removes stays removed.\\n- `required`: reinstalls at every sync, so a plugin cannot stay removed.\\n\\nBoth automatic values need `manifestSha256` for a `url` source. A git entry with no credential needs a full commit SHA in `ref`, and so does a public repository on github.com or a similar host.",
