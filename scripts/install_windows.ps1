@@ -7663,7 +7663,7 @@ function Set-ClaudeLocale {
         $config = [pscustomobject]@{}
         if (Test-Path $configPath) {
             try {
-                $loaded = Get-Content $configPath -Raw | ConvertFrom-Json
+                $loaded = Get-Content $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
                 if ($loaded) {
                     $config = $loaded
                 }
@@ -7750,7 +7750,7 @@ function Get-JsonObjectOrBackup {
     }
 
     try {
-        $loaded = Get-Content $Path -Raw | ConvertFrom-Json
+        $loaded = Get-Content $Path -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($loaded -is [pscustomobject]) {
             return $loaded
         }
