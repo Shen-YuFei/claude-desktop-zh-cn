@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2636,6 +2636,9 @@ function Patch-AsarFrontendDirect {
     if ($ExtraPatches -contains "quiet-notices") {
         Add-QuietChangesPatch $asarPath $scan
     }
+    if ($ExtraPatches -contains "nickname") {
+        Add-NicknamePatch $asarPath $scan
+    }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
@@ -3107,6 +3110,27 @@ function Patch-DisplayName {
 }
 
 # quiet-notices: a command whose changes could not be read and that lists no file counts as having no diff, so a folder outside Git gets no "Some changes may not be listed" card
+function Find-FrontendEntry {
+    param(
+        [string]$AsarPath,
+        $Scan,
+        [string]$Needle,
+        [regex]$Pattern
+    )
+
+    # Every match of the pattern among the frontend scripts, as already patched in this run.
+    $parsed = Read-AsarHeaderFromFile $AsarPath
+    $prefix = "$($Scan.AssetsDir)/"
+    $found = @()
+    foreach ($entryPath in (Get-AsarEntryPaths $parsed["Header"])) {
+        if (-not ($entryPath.StartsWith($prefix, [StringComparison]::Ordinal) -and $entryPath.EndsWith(".js", [StringComparison]::Ordinal))) { continue }
+        $text = if ($Scan.ModifiedTexts.ContainsKey($entryPath)) { $Scan.ModifiedTexts[$entryPath] } else { [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $AsarPath $parsed $entryPath -NoEnumerate)) }
+        if (-not $text.Contains($Needle)) { continue }
+        foreach ($match in $Pattern.Matches($text)) { $found += @{ Path = $entryPath; Text = $text; Match = $match } }
+    }
+    return ,$found
+}
+
 function Add-QuietChangesPatch {
     param(
         [string]$AsarPath,
@@ -3114,25 +3138,53 @@ function Add-QuietChangesPatch {
     )
 
     $pattern = [regex]'(([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.unavailable===!0,([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.shared===!0,([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.skipped===!0;return [A-Za-z_$][\w$]*===0&&)!\2&&!\3&&!\4\?null:'
-    $parsed = Read-AsarHeaderFromFile $AsarPath
-    $prefix = "$($Scan.AssetsDir)/"
-    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_.StartsWith($prefix, [StringComparison]::Ordinal) -and $_.EndsWith(".js", [StringComparison]::Ordinal) }
-    $count = 0
-    foreach ($entryPath in $entryPaths) {
-        $text = if ($Scan.ModifiedTexts.ContainsKey($entryPath)) { $Scan.ModifiedTexts[$entryPath] } else { [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $AsarPath $parsed $entryPath -NoEnumerate)) }
-        if (-not $text.Contains('.unavailable===!0,')) { continue }
-        $hits = $pattern.Matches($text).Count
-        if ($hits -eq 0) { continue }
-        $count += $hits
-        $targetPath = $entryPath
-        $targetText = $text
-    }
-    if ($count -ne 1) {
-        Write-Warning "quiet-notices：前端锚点命中 $count 次，已跳过。"
+    $found = Find-FrontendEntry $AsarPath $Scan '.unavailable===!0,' $pattern
+    if ($found.Count -ne 1) {
+        Write-Warning "quiet-notices：前端锚点命中 $($found.Count) 次，已跳过。"
         return
     }
-    $Scan.ModifiedTexts[$targetPath] = $pattern.Replace($targetText, '${1}!${4}&&(${2}||!${3})?null:')
-    Write-Host "  已应用 quiet-notices（前端）：$targetPath" -ForegroundColor Green
+    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${1}!${4}&&(${2}||!${3})?null:')
+    Write-Host "  已应用 quiet-notices（前端）：$($found[0].Path)" -ForegroundColor Green
+}
+
+function Add-NicknamePatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    # 3P 模式下界面称呼用户的名字来自身份钩子；在“个人资料”页加一栏昵称，存在本机 localStorage，填了就覆盖这个名字。
+    $id = '[A-Za-z_$][\w$]*'
+    $store = 'function claudeZhNickStore(){let k="claude-zh.nickname",l=new Set,g=()=>{try{return localStorage.getItem(k)??""}catch{return""}};return{get:g,getState:()=>Promise.resolve(g()),onStateChange:f=>(l.add(f),()=>{l.delete(f)}),set:v=>{v?localStorage.setItem(k,v):localStorage.removeItem(k);let x=g();l.forEach(f=>f(x))}}}'
+    $hooks = Find-FrontendEntry $AsarPath $Scan '?.interactiveAuthStore)}' ([regex]('function (' + $id + ')\(\)\{return (' + $id + ')\(' + $id + '\?\.interactiveAuthStore\)\}'))
+    $rows = Find-FrontendEntry $AsarPath $Scan '"persisted.greeting-name-hidden"' ([regex]('\((' + $id + ')\(' + $id + ',\{editor:' + $id + ',settled:' + $id + '\}\),(!1),!' + $id + '\(\)&&\1\((' + $id + '),\{\}\)'))
+    if ($hooks.Count -ne 1 -or $rows.Count -ne 1) {
+        Write-Warning "nickname：锚点命中 $($hooks.Count)/$($rows.Count) 次，已跳过。"
+        return
+    }
+    $useStore = $hooks[0].Match.Groups[2].Value
+    $text = $hooks[0].Text
+    $identity = [regex]::Matches($text, 'function ' + $id + '\(\)\{let (' + $id + ')=' + [regex]::Escape($hooks[0].Match.Groups[1].Value) + '\(\);(if\(\1\.state!=="loading"\)return \1\.state==="ready"\?)\1\.result:null\}')
+    $jsx = $rows[0].Match.Groups[1].Value
+    $row = [regex]::Matches($rows[0].Text, 'function ' + [regex]::Escape($rows[0].Match.Groups[3].Value) + '\(\)\{[^{}]{0,200}"persisted\.greeting-name-hidden"[\s\S]{0,400}?' + [regex]::Escape($jsx) + '\((' + $id + '),\{label:')
+    if ($identity.Count -ne 1 -or $row.Count -ne 1) {
+        Write-Warning "nickname：身份钩子或问候语行命中 $($identity.Count)/$($row.Count) 次，已跳过。"
+        return
+    }
+
+    $m = $identity[0]
+    $state = $m.Groups[1].Value
+    $replaced = $m.Value.Substring(0, $m.Groups[2].Index - $m.Index) + "$useStore(globalThis.__claudeZhNick??=claudeZhNickStore());" + $m.Groups[2].Value + "claudeZhNickApply($state.result):null}"
+    $apply = 'function claudeZhNickApply(r){let n=globalThis.__claudeZhNick.get(),c=claudeZhNickApply.c;if(!r||!n)return r;if(c?.[0]===r&&c[1]===n)return c[2];let o={...r,principalDisplayName:n};claudeZhNickApply.c=[r,n,o];return o}'
+    $Scan.ModifiedTexts[$hooks[0].Path] = $text.Substring(0, $m.Index) + $replaced + $text.Substring($m.Index + $m.Length) + "`n$store`n$apply`n"
+
+    $slot = $rows[0].Match.Groups[2]
+    $label = '{label:zh?"昵称":"Nickname",description:zh?"侧边栏、账户菜单和问候语里对你的称呼，留空则用默认名称。":"What the sidebar, account menu and greeting call you. Leave empty for the default name."'
+    $input = '"input",{type:"text","aria-labelledby":e.labelId,defaultValue:s.get(),maxLength:64,spellCheck:!1,autoComplete:"off",className:"h-9 w-56 rounded-lg border bg-transparent px-3 text-body text-primary focus:outline-none focus-visible:border-strong focus-visible:ring-1 focus-visible:ring-strong",onBlur:t=>s.set(t.currentTarget.value.trim()),onKeyDown:t=>{t.key==="Enter"&&t.currentTarget.blur()}}'
+    $component = "function claudeZhNicknameRow(){let s=globalThis.__claudeZhNick??=claudeZhNickStore(),zh=/^zh/i.test(globalThis.document?.documentElement.lang??`"`");return $jsx($($row[0].Groups[1].Value),$label,control:e=>$jsx($input)})}"
+    $text = $rows[0].Text
+    $Scan.ModifiedTexts[$rows[0].Path] = $text.Substring(0, $slot.Index) + "$jsx(claudeZhNicknameRow,{})" + $text.Substring($slot.Index + $slot.Length) + "`n$store`n$component`n"
+    Write-Host "  已应用 nickname：$($hooks[0].Path)、$($rows[0].Path)" -ForegroundColor Green
 }
 
 function Patch-DesktopShellLocale {
