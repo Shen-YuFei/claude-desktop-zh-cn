@@ -3013,6 +3013,13 @@ function Patch-SshResume {
         Write-Warning "ssh-resume：锚点 2 命中 $secondCount 次，已跳过（$targetPath）。"
         return $false
     }
+    # A session resumed many times without a new message has only metadata in the 64 KiB head and tail the list reads; its title counts as one
+    $listPattern = [regex]'(![A-Za-z_$][\w$]*\.some\(\(([A-Za-z_$][\w$]*)=>\(\2\.type==="user"\|\|\2\.type==="assistant")(\)&&\2\.isSidechain!==!0\)\)\)return;let [A-Za-z_$][\w$]*=[A-Za-z_$][\w$]*\.map\(\(\2=>[A-Za-z_$][\w$.]*\(\2\.entrypoint\)\))'
+    $listCount = $listPattern.Matches($targetText).Count
+    if ($listCount -ne 1) {
+        Write-Warning "ssh-resume：锚点 3 命中 $listCount 次，已跳过（$targetPath）。"
+        return $false
+    }
     # ssh-takeover: skip the refusal of a session another process on the host has open; the host's launcher hands it over
     $thirdPattern = [regex]'(Math\.abs\([A-Za-z_$][\w$]*\)>[A-Za-z_$][\w$]*&&)(await [A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*,"open",)'
     if ($Takeover) {
@@ -3025,6 +3032,7 @@ function Patch-SshResume {
 
     $patchedText = $targetText.Replace($firstAnchor, 'marks:String.raw`m() { return 0; }; m_orig() {')
     $patchedText = $secondPattern.Replace($patchedText, '${1}4294967296,')
+    $patchedText = $listPattern.Replace($patchedText, '${1}||${2}.type==="custom-title"${3}')
     if ($Takeover) {
         $patchedText = $thirdPattern.Replace($patchedText, '${1}!1&&${2}')
     }
