@@ -46,7 +46,7 @@ try {
     New-Item -ItemType Directory -Path $temp -Force | Out-Null
 
     $overridePath = Join-Path $temp 'overrides.json'
-    [IO.File]::WriteAllText($overridePath, '{"sshHostAllowlist": ["100.64.0.2"], "defaultModelEffort": "xhigh"}', $Utf8NoBom)
+    [IO.File]::WriteAllText($overridePath, '{"sshHostAllowlist": ["192.0.2.10"], "defaultModelEffort": "xhigh"}', $Utf8NoBom)
     $overrides = Read-ThirdPartyConfigFile $overridePath
 
     foreach ($bad in @(@{ Name = 'missing.json'; Body = $null }, @{ Name = 'list.json'; Body = '[1, 2]' })) {
@@ -70,7 +70,7 @@ try {
     }
     $configPath = Join-Path $library "$($meta.appliedId).json"
     $config = Read-Json $configPath
-    if (@($config.sshHostAllowlist).Count -ne 1 -or $config.sshHostAllowlist[0] -ne '100.64.0.2' -or $config.defaultModelEffort -ne 'xhigh') {
+    if (@($config.sshHostAllowlist).Count -ne 1 -or $config.sshHostAllowlist[0] -ne '192.0.2.10' -or $config.defaultModelEffort -ne 'xhigh') {
         throw 'A new configuration should hold the overrides.'
     }
     if ([IO.File]::ReadAllText($configPath) -notmatch '"sshHostAllowlist"\s*:\s*\[') {
@@ -80,7 +80,7 @@ try {
     # A configured library keeps what the overrides do not name: the key and the non-ASCII text.
     $library = Use-Profile 'configured'
     New-Item -ItemType Directory -Path $library -Force | Out-Null
-    $id = 'a3c179ab-1700-4b6d-8804-e2e595040f27'
+    $id = '11111111-2222-4333-8444-555555555555'
     [IO.File]::WriteAllText((Join-Path $library '_meta.json'),
         "{`"appliedId`": `"$id`", `"entries`": [{`"id`": `"$id`", `"name`": `"Default`"}]}", $Utf8NoBom)
     $before = [pscustomobject]@{
@@ -99,7 +99,7 @@ try {
     if ($after.inferenceGatewayApiKey -cne 'sk-test' -or $after.inferenceProvider -cne 'gateway') {
         throw 'Merging should keep the keys the overrides do not name.'
     }
-    if (@($after.sshHostAllowlist).Count -ne 1 -or $after.sshHostAllowlist[0] -ne '100.64.0.2' -or $after.defaultModelEffort -ne 'xhigh') {
+    if (@($after.sshHostAllowlist).Count -ne 1 -or $after.sshHostAllowlist[0] -ne '192.0.2.10' -or $after.defaultModelEffort -ne 'xhigh') {
         throw 'Merging should set the keys the overrides name.'
     }
     if ((Read-Json (Join-Path $library '_meta.json')).appliedId -ne $id) {
