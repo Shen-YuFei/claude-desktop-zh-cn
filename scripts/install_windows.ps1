@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices")]
     [string[]]$ExtraPatches = @()
 )
 
@@ -2630,6 +2630,10 @@ function Patch-AsarFrontendDirect {
         }
     }
 
+    if ($ExtraPatches -contains "quiet-notices") {
+        Add-QuietChangesPatch $asarPath $scan
+    }
+
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
         $path = "$($scan.AssetsDir)/$($candidate.Key)"
@@ -3039,6 +3043,62 @@ function Patch-SshResume {
     Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
     Write-Host "  已应用 ssh-resume$(if ($Takeover) { ' + ssh-takeover' })：$targetPath" -ForegroundColor Green
     return $true
+}
+
+# quiet-notices: a session on a host whose launcher starts Claude Code never gets this computer's skills and plugins; mark that notice as told instead of posting it
+function Patch-QuietPluginNotice {
+    param([string]$ResourcesPath)
+
+    $asarPath = Join-Path $ResourcesPath "app.asar"
+    $pattern = [regex]'([A-Za-z_$][\w$]*)\.blockedPluginsNotified\|\|\(\1\.blockedPluginsNotified=!0,[A-Za-z_$][\w$]*\(\1,[A-Za-z_$][\w$]*\.t\)\)'
+    $parsed = Read-AsarHeaderFromFile $asarPath
+    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_ -cmatch '^\.vite/build/[^/]+\.js$' }
+    $count = 0
+    foreach ($entryPath in $entryPaths) {
+        $text = [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $asarPath $parsed $entryPath -NoEnumerate))
+        $hits = $pattern.Matches($text).Count
+        if ($hits -eq 0) { continue }
+        $count += $hits
+        $targetPath = $entryPath
+        $targetText = $text
+    }
+    if ($count -ne 1) {
+        Write-Warning "quiet-notices：主进程锚点命中 $count 次，已跳过。"
+        return $false
+    }
+    $patchedText = $pattern.Replace($targetText, '${1}.blockedPluginsNotified=!0')
+    Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
+    Write-Host "  已应用 quiet-notices（主进程）：$targetPath" -ForegroundColor Green
+    return $true
+}
+
+# quiet-notices: a command whose changes could not be read and that lists no file counts as having no diff, so a folder outside Git gets no "Some changes may not be listed" card
+function Add-QuietChangesPatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    $pattern = [regex]'(([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.unavailable===!0,([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.shared===!0,([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.skipped===!0;return [A-Za-z_$][\w$]*===0&&)!\2&&!\3&&!\4\?null:'
+    $parsed = Read-AsarHeaderFromFile $AsarPath
+    $prefix = "$($Scan.AssetsDir)/"
+    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_.StartsWith($prefix, [StringComparison]::Ordinal) -and $_.EndsWith(".js", [StringComparison]::Ordinal) }
+    $count = 0
+    foreach ($entryPath in $entryPaths) {
+        $text = if ($Scan.ModifiedTexts.ContainsKey($entryPath)) { $Scan.ModifiedTexts[$entryPath] } else { [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $AsarPath $parsed $entryPath -NoEnumerate)) }
+        if (-not $text.Contains('.unavailable===!0,')) { continue }
+        $hits = $pattern.Matches($text).Count
+        if ($hits -eq 0) { continue }
+        $count += $hits
+        $targetPath = $entryPath
+        $targetText = $text
+    }
+    if ($count -ne 1) {
+        Write-Warning "quiet-notices：前端锚点命中 $count 次，已跳过。"
+        return
+    }
+    $Scan.ModifiedTexts[$targetPath] = $pattern.Replace($targetText, '${1}!${4}&&(${2}||!${3})?null:')
+    Write-Host "  已应用 quiet-notices（前端）：$targetPath" -ForegroundColor Green
 }
 
 function Patch-DesktopShellLocale {
@@ -8522,14 +8582,16 @@ function Install-WindowsLanguagePack {
         $null = Stop-ClaudeProcesses -RequireStopped
         $usedAsarFrontend = $useDirectAsar -or ($patchTarget.Mode -eq "Asar")
         $sshResumePatched = ($ExtraPatches -contains "ssh-resume") -and (Patch-SshResume $resourcesPath -Takeover:($ExtraPatches -contains "ssh-takeover"))
-        Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync:($usedAsarFrontend -or $sshResumePatched)
+        $quietPatched = ($ExtraPatches -contains "quiet-notices") -and (Patch-QuietPluginNotice $resourcesPath)
+        $appAsarPatched = $sshResumePatched -or $quietPatched
+        Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync:($usedAsarFrontend -or $appAsarPatched)
 
         if ($useDirectAsar) {
             Sync-ClaudeExeAsarIntegrity $resourcesPath
         }
         else {
             Complete-FrontendPatchTarget $patchTarget
-            if ($sshResumePatched -and -not $usedAsarFrontend) {
+            if ($appAsarPatched -and -not $usedAsarFrontend) {
                 Sync-ClaudeExeAsarIntegrity $resourcesPath
             }
             Close-FrontendPatchTarget $patchTarget
@@ -8553,7 +8615,7 @@ function Install-WindowsLanguagePack {
         if ($usedAsarFrontend) {
             Write-Host "提示：Claude 4.29+ 将前端打包为 ion-dist.asar，主进程菜单词库在 app.asar 内；安装器已重建 ion-dist.asar、就地改写 app.asar 并更新 Claude.exe 完整性哈希；同时已自动修补 cowork-svc.exe 签名校验，解决 Cowork 报 RPC pipe closed 的问题。" -ForegroundColor DarkYellow
         }
-        elseif (-not $sshResumePatched) {
+        elseif (-not $appAsarPatched) {
             Write-Host "提示：本补丁仅写入中文资源，不改动 app.asar / Claude.exe；官方账号登录界面请直接使用 Claude 自带的语言设置。" -ForegroundColor DarkGray
         }
     }
