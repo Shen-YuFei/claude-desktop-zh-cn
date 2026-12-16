@@ -57,6 +57,11 @@ assert.equal(claudeZhBootstrapMessage('zh-Hans', 'secret:unknown', 'Original'), 
 for (const value of [undefined, '', null, {preparsed:true}]) {
     assert.equal(claudeZhBootstrapMessage('zh-Hans', id, value), value);
 }
+const notice = '> Claude is using your browser on another computer.';
+assert.equal(claudeZhHostNotice('zh-Hans', notice), '> Claude 正在另一台计算机上使用你的浏览器。');
+assert.equal(claudeZhHostNotice('en-US', notice), notice);
+assert.equal(claudeZhHostNotice('zh-Hans', '> Unknown notice'), '> Unknown notice');
+assert.equal(claudeZhHostNotice('zh-Hans', undefined), undefined);
 """
         subprocess.run(["node", "--input-type=module"], input=runtime + assertions, encoding="utf-8", check=True)
 
@@ -187,6 +192,21 @@ for (const value of [undefined, '', null, {preparsed:true}]) {
         self.assertIn(
             'ur=e=>e?claudeZhProviderName(globalThis.document?.documentElement.lang,e,hr[e]):"",',
             self.apply_rule("provider names (19.x)", table),
+        )
+
+    def test_host_notice_row_rule(self):
+        """19.x Code transcripts show main-process host notices from local-command-stdout."""
+        row = (
+            'if(!/^<local-command-std(?:out|err)>/.test(t))continue;'
+            'let o=t.match(/<local-command-stdout>([\\s\\S]*?)<\\/local-command-stdout>/)?.[1]?.trim();'
+            'let s=t.match(/<local-command-stderr>([\\s\\S]*?)<\\/local-command-stderr>/)?.[1]?.trim()||o&&(k2(o)||o);'
+            'if(s){let l=s==="<plan-usage/>",u=s==="<session-status/>";}'
+        )
+        self.assertIn(
+            'let s=claudeZhHostNotice(globalThis.document?.documentElement.lang,'
+            't.match(/<local-command-stderr>([\\s\\S]*?)<\\/local-command-stderr>/)?.[1]?.trim()'
+            '||o&&(k2(o)||o));if(s){',
+            self.apply_rule("host notice rows", row),
         )
 
     def test_missing_or_ambiguous_model_or_hook_keeps_original(self):

@@ -132,6 +132,13 @@
       "pattern": "(?<start><id>\\((?<intl><id>),\"[^\"]+\",\"WXKqGkVhYw\",\\{name:(?<state><id>)\\.currentName\\}\\)[^;]{1,780}?,<id>=<id>\\((?<cache><id>),\\d+,\\k<state>\\)\\?<id>\\(<id>,\\d+,\\k<state>,)(?<map>\\k<state>\\.entries\\.map\\((?<entry><id>)=>\\{let <id>=\\k<entry>\\.id===\\k<state>\\.currentId,<id>=\\k<entry>\\.id===\\k<state>\\.appliedId;return <id>\\(<id>(?:\\.Item)?,\\{checkedRole:\"radio\",checked:<id>,onClick:\\(\\)=>void \\k<state>\\.switchTo\\(\\k<entry>\\.id\\),description:\\k<entry>\\.provider\\?`\\$\\{)\\k<entry>\\.provider(?<tail>\\}\\$\\{\\k<entry>\\.note\\?` [^`\\r\\n]{1,8} \\$\\{\\k<entry>\\.note\\}`:\"\"\\}`:null,descriptionLines:1,trailing:[\\s\\S]{1,240}?,children:\\k<entry>\\.name\\},\\k<entry>\\.id\\)\\}\\)\\):\\k<cache>\\[\\d+\\])",
       "replacement": "@@start@@@@map@@claudeZhProfileProvider(@@intl@@.locale,@@entry@@.provider)@@tail@@",
       "hook": false
+    },
+    {
+      "name": "host notice rows",
+      "anchor": "\"<session-status/>\"",
+      "pattern": "(?<start>let (?<text><id>)=)(?<value><id>\\.match\\(/<local-command-stderr>\\(\\[\\\\s\\\\S\\]\\*\\?\\)<\\\\/local-command-stderr>/\\)\\?\\.\\[1\\]\\?\\.trim\\(\\)\\|\\|(?<stdout><id>)&&\\(<id>\\(\\k<stdout>\\)\\|\\|\\k<stdout>\\))(?=;if\\(\\k<text>\\)\\{)",
+      "replacement": "@@start@@claudeZhHostNotice(globalThis.document?.documentElement.lang,@@value@@)",
+      "hook": false
     }
   ]
 }

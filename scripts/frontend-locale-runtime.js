@@ -1,5 +1,5 @@
 // Claude Desktop localization runtime
-const { aliases, gateway, contextWindow, desktopMessages, configHelp } = __CLAUDE_ZH_TEXT__;
+const { aliases, gateway, contextWindow, desktopMessages, hostNotices, configHelp } = __CLAUDE_ZH_TEXT__;
 
 function isPatchedLocale(locale) {
     return typeof locale === "string" && aliases.includes(locale.toLowerCase());
@@ -35,4 +35,12 @@ export function claudeZhBootstrapMessage(locale, id, supplied) {
         return supplied;
     }
     return Object.hasOwn(desktopMessages, id) ? desktopMessages[id] : supplied;
+}
+
+// Host notice rows are fixed English sentences written by the main process as "> text".
+export function claudeZhHostNotice(locale, text) {
+    if (typeof text !== "string" || !isPatchedLocale(locale)) return text;
+    const quote = text.startsWith("> ") ? "> " : "";
+    const body = text.slice(quote.length);
+    return Object.hasOwn(hostNotices, body) ? quote + hostNotices[body] : text;
 }
