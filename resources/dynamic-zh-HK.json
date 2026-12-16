@@ -50,5 +50,8 @@
   "zdSx1K4VL2": "快速回答簡單問題",
   "XPiJIxyAVt": "推薦",
   "gRa9I5BFc2": "Opus 比其他模型更快消耗用量額度",
-  "h3SeopimZQ": "非 Claude"
+  "h3SeopimZQ": "非 Claude",
+  "5nUga8tagy": "大型編程任務。Claude 規劃並運行工作流。",
+  "V79eYmgxZF": "推理強度越高，回答越全面，但耗時更長，消耗的 token 也更多。",
+  "eADSJD3H85": "適用於要求最嚴苛的網絡安全和生命科學研究"
 }
