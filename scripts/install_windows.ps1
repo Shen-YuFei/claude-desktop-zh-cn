@@ -26,7 +26,10 @@ param(
     [switch]$AllowTakeOwnership,
 
     [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices")]
-    [string[]]$ExtraPatches = @()
+    [string[]]$ExtraPatches = @(),
+
+    # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
+    [string]$DisplayName = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -3069,6 +3072,37 @@ function Patch-QuietPluginNotice {
     $patchedText = $pattern.Replace($targetText, '${1}.blockedPluginsNotified=!0')
     Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
     Write-Host "  已应用 quiet-notices（主进程）：$targetPath" -ForegroundColor Green
+    return $true
+}
+
+# -DisplayName: without an account, 3P mode names the person after the OS user; put the given name before that fallback
+function Patch-DisplayName {
+    param(
+        [string]$ResourcesPath,
+        [string]$Name
+    )
+
+    $asarPath = Join-Path $ResourcesPath "app.asar"
+    $pattern = [regex]'(let ([A-Za-z_$][\w$]*)=)([A-Za-z_$][\w$]*\(\);return \2\?\{name:\2,source:"os"\}:void 0)'
+    $parsed = Read-AsarHeaderFromFile $asarPath
+    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_ -cmatch '^\.vite/build/[^/]+\.js$' }
+    $count = 0
+    foreach ($entryPath in $entryPaths) {
+        $text = [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $asarPath $parsed $entryPath -NoEnumerate))
+        $hits = $pattern.Matches($text).Count
+        if ($hits -eq 0) { continue }
+        $count += $hits
+        $targetPath = $entryPath
+        $targetText = $text
+    }
+    if ($count -ne 1) {
+        Write-Warning "DisplayName：锚点命中 $count 次，已跳过。"
+        return $false
+    }
+    $literal = ConvertTo-Json -InputObject $Name -Compress
+    $patchedText = $pattern.Replace($targetText, { param($m) $m.Groups[1].Value + $literal + '||' + $m.Groups[3].Value })
+    Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
+    Write-Host "  已应用 DisplayName：$targetPath" -ForegroundColor Green
     return $true
 }
 
@@ -8583,7 +8617,8 @@ function Install-WindowsLanguagePack {
         $usedAsarFrontend = $useDirectAsar -or ($patchTarget.Mode -eq "Asar")
         $sshResumePatched = ($ExtraPatches -contains "ssh-resume") -and (Patch-SshResume $resourcesPath -Takeover:($ExtraPatches -contains "ssh-takeover"))
         $quietPatched = ($ExtraPatches -contains "quiet-notices") -and (Patch-QuietPluginNotice $resourcesPath)
-        $appAsarPatched = $sshResumePatched -or $quietPatched
+        $namePatched = $DisplayName -and (Patch-DisplayName $resourcesPath $DisplayName)
+        $appAsarPatched = $sshResumePatched -or $quietPatched -or $namePatched
         Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync:($usedAsarFrontend -or $appAsarPatched)
 
         if ($useDirectAsar) {
