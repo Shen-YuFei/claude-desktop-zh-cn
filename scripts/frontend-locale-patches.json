@@ -29,6 +29,13 @@
       "hook": true
     },
     {
+      "name": "model description (19.x)",
+      "anchor": "\"data-model-id\":",
+      "pattern": "(?<start>function <id>\\(<id>\\)\\{)(?<row>let <id>=<id>\\(\\d+\\),\\{list:<id>,model:(?<model><id>),[^{}]{0,80}\\}=<id>,[\\s\\S]{1,600}?,(?<description><id>)=\\k<model>\\.section===\"overflow\"\\|\\|<id>\\?\\.showDescriptions===!1\\?null:)\\k<model>\\.description(?=,[\\s\\S]{1,2000}?\"data-model-id\":)",
+      "replacement": "@@start@@const claudeZhModelLocale=claudeZhReadLocale();@@row@@claudeZhModelDescription(@@model@@.description,claudeZhModelLocale)",
+      "hook": true
+    },
+    {
       "name": "bootstrap messages",
       "anchor": "fallbackOnEmptyString:!1",
       "pattern": "(?<start>\\(\\)=>\\{let (?<base><id>)=(?<messages><id>),(?<short><id>)=(?<locale><id>)===\"en-US\"\\?\\(\\)=>void 0:(?<shortkey><id>)=>\\{[^;]{1,180};let (?<secret><id>)=`secret:\\$\\{\\k<shortkey>\\}`;return )(?<lookup><id>)\\((?<state><id>),\\k<secret>\\)\\[\\k<secret>\\](?<middle>\\?\\?\\k<base>\\[\\k<secret>\\]\\},[^;]{1,120};return new Proxy\\(\\k<messages>,\\{get\\(<id>,(?<key><id>)\\)\\{[\\s\\S]{1,360}?let <id>=)\\k<lookup>\\(\\k<state>,\\k<key>\\)\\[\\k<key>\\](?<descriptor>;return [\\s\\S]{1,480}?,getOwnPropertyDescriptor\\(<id>,(?<descriptorKey><id>)\\)\\{let <id>=)\\k<lookup>\\(\\k<state>,\\k<descriptorKey>\\)\\[\\k<descriptorKey>\\](?=;if\\(<id>!==void 0\\)return\\{configurable:!0,enumerable:!0,value:<id>\\})",
@@ -83,6 +90,13 @@
       "pattern": "(?<start>function <id>\\((?<value><id>)\\)\\{return typeof \\k<value>={2,3}\"string\"\\?)(?<labels><id>)\\[\\k<value>\\](?<middle>\\?\\?String\\(\\k<value>\\):(?:<id>\\(\\s*<id>,\\{defaultMessage:\"[^\"]+\",id:\"8tJfYE1sr\\+\"\\}\\)|<id>\\(<id>,\"[^\"]+\",\"8tJfYE1sr\\+\"\\))\\}function <id>\\((?<option><id>)\\)\\{return (?<jsx><id>)\\(<id>(?:\\.Item)?,\\{value:\\k<option>,icon:\\k<jsx>\\(<id>,\\{provider:\\k<option>,size:\\d+\\}\\),description:<id>\\[\\k<option>\\],children:)\\k<labels>\\[\\k<option>\\](?=\\},\\k<option>\\)\\})",
       "replacement": "@@start@@@@value@@===\"gateway\"?@@jsx@@(claudeZhGatewayLabel,{}):@@labels@@[@@value@@]@@middle@@@@option@@===\"gateway\"?@@jsx@@(claudeZhGatewayLabel,{}):@@labels@@[@@option@@]",
       "hook": true
+    },
+    {
+      "name": "provider names (19.x)",
+      "anchor": "{gateway:\"Gateway\",",
+      "pattern": "(?<head>var (?<table><id>)=\\{gateway:\"Gateway\",[^{}]*\\},<id>=Object\\.keys\\(\\k<table>\\),<id>=(?<arg><id>)=>\\k<arg>\\?)\\k<table>\\[\\k<arg>\\](?=:\"\")",
+      "replacement": "@@head@@claudeZhProviderName(globalThis.document?.documentElement.lang,@@arg@@,@@table@@[@@arg@@])",
+      "hook": false
     },
     {
       "name": "organization switcher",

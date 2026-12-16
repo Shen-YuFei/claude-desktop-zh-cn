@@ -163,6 +163,32 @@ for (const value of [undefined, '', null, {preparsed:true}]) {
             self.apply_rule("configuration dropdown", dropdown.replace("$Q(", "fmt(")),
         )
 
+    def test_19x_model_row_and_provider_table_rules(self):
+        """19.x moved the model row description and provider names; both rules must hit once."""
+        row = (
+            'function Bp(e){let $=J9(28),{list:t,model:n,title:r,hint:i,digit:a}=e,'
+            '{state:o,config:s,pick:c}=t,f=n.id===o.model,h=r||n.name,'
+            'g=n.section==="overflow"||s?.showDescriptions===!1?null:n.description,'
+            '_=N3($,3,n,h,g,0)||($[6]={...n,name:h,description:g});'
+            'return gl(t1,{kind:"model",option:_,"data-model-id":n.id})}'
+        )
+        row_out = self.apply_rule("model description (19.x)", row)
+        self.assertTrue(row_out.startswith(
+            'function Bp(e){const claudeZhModelLocale=claudeZhReadLocale();let $=J9(28),'
+        ))
+        self.assertIn(
+            '?null:claudeZhModelDescription(n.description,claudeZhModelLocale),_=N3(', row_out
+        )
+
+        table = (
+            'var hr={gateway:"Gateway",anthropic:"Claude API",bedrock:"Bedrock",vertex:"Vertex AI"},'
+            '$f=Object.keys(hr),ur=e=>e?hr[e]:"",Cx=e=>e==="gateway"?"":ur(e);'
+        )
+        self.assertIn(
+            'ur=e=>e?claudeZhProviderName(globalThis.document?.documentElement.lang,e,hr[e]):"",',
+            self.apply_rule("provider names (19.x)", table),
+        )
+
     def test_missing_or_ambiguous_model_or_hook_keeps_original(self):
         model = "model-menu-renamed.js"
         hook = "locale-adapter.js"
