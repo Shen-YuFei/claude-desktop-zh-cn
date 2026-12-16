@@ -7899,7 +7899,8 @@ function Read-ThirdPartyConfigFile {
         throw "找不到配置文件: $Path"
     }
     $value = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($value -isnot [pscustomobject]) {
+    # [pscustomobject] means PSObject in a type test, which any pipeline output passes; name the JSON object type.
+    if ($value -isnot [System.Management.Automation.PSCustomObject]) {
         throw "配置文件的顶层必须是 JSON 对象: $Path"
     }
     return $value
