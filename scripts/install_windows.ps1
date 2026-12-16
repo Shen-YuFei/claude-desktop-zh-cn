@@ -3190,9 +3190,12 @@ function Add-NicknamePatch {
     Write-Host "  已应用 nickname：$($hooks[0].Path)、$($rows[0].Path)" -ForegroundColor Green
 }
 
-# resident-clawd: the Clawd that sits on the prompt box of a new session stays on it once the conversation starts, with
-# its play (a click replays it, a drag throws it, left alone it dozes off). The composer draws it only while the session
-# has no id yet (its wrapper, the data-quiet-clawd component); the condition keeps only the case that hides the box.
+# resident-clawd: the Clawd that sits on the prompt box of a new session stays on it once the conversation starts and
+# shows what the session does, with Desktop's own Clawd animations used as Desktop uses them: it types on its laptop
+# while Claude works (the loop of the install card), walks like a crab while the session starts or reconnects (the
+# preview's set-up placeholder), and rests while Claude waits on an approval. Its play stays: a click replays it, a drag
+# throws it, left alone it dozes off. The composer drew it only while the session had no id yet; it now draws it
+# whenever the start layout is on, its wrapper passing the state on to it.
 function Add-ResidentClawdPatch {
     param(
         [string]$AsarPath,
@@ -3200,19 +3203,62 @@ function Add-ResidentClawdPatch {
     )
 
     $id = '[A-Za-z_$][\w$]*'
-    $wrapper = Find-FrontendEntry $AsarPath $Scan '"data-quiet-clawd":""' ([regex]('function (' + $id + ')\(\)\{var \$=' + $id + '\(1\);return ' + $id + '\(\$,0,0\)\|\|\(\$\[0\]=' + $id + '\("div",\{"data-quiet-clawd":""'))
-    if ($wrapper.Count -ne 1) {
-        Write-Warning "resident-clawd：组件锚点命中 $($wrapper.Count) 次，已跳过。"
+    # the first match of a pattern in a text when every match there is the same text, else nothing
+    $pick = {
+        param([string]$Text, [string]$Pattern)
+        $all = [regex]::Matches($Text, $Pattern)
+        if (@($all | ForEach-Object { $_.Value } | Select-Object -Unique).Count -eq 1) { return $all[0] }
+    }
+
+    $crabUse = Find-FrontendEntry $AsarPath $Scan 'listeningLoop:!0,hardEdges:!0' ([regex]('animationUrl:(' + $id + '),listeningLoop:!0,hardEdges:!0'))
+    $crab = if ($crabUse.Count -eq 1) { & $pick $crabUse[0].Text ('(?<![\w$.])' + [regex]::Escape($crabUse[0].Match.Groups[1].Value) + '="(/assets/v1/[^"]+\.json)"') }
+    $wrapper = Find-FrontendEntry $AsarPath $Scan '"data-quiet-clawd":""' ([regex]('function (' + $id + ')\(\)\{var \$=' + $id + '\(1\);return ' + $id + '\(\$,0,0\)\|\|\(\$\[0\]=(' + $id + ')\("div",\{"data-quiet-clawd":"",className:"contents",children:\2\((' + $id + '),\{(className:"[^"]*")\}\)\}\)\)\}'))
+    if (-not $crab -or $wrapper.Count -ne 1) {
+        Write-Warning "resident-clawd：横走动画或 Clawd 外包组件的锚点不符，已跳过。"
         return
     }
+    $w = $wrapper[0].Match
+    $clawd, $jsx = $w.Groups[1].Value, $w.Groups[2].Value
     $text = $wrapper[0].Text
-    $shown = [regex]::Matches($text, '=' + $id + '&&' + $id + '&&!(' + $id + ')\?(' + $id + '\(' + [regex]::Escape($wrapper[0].Match.Groups[1].Value) + ',\{\}\)):null')
+    $text = $text.Substring(0, $w.Index) + 'function ' + $clawd + '(e){return ' + $jsx + '("div",{"data-quiet-clawd":"",className:"contents",children:' + $jsx + '(' + $w.Groups[3].Value + ',{' + $w.Groups[4].Value + ',state:e.state})})}' + $text.Substring($w.Index + $w.Length)
+
+    # where the composer mounts it, and the composer's own names (read from its body, which starts with its props):
+    # the start layout and the phase, the approval waited on, the reconnect, and whether Claude works
+    $shown = [regex]::Matches($text, '(' + $id + ')=' + $id + '\(\$,\d+,[^()]*\)\|\|\(\$\[\d+\]=(' + $id + ')&&' + $id + '&&!(' + $id + ')\?' + [regex]::Escape($jsx) + '\(' + [regex]::Escape($clawd) + ',\{\}\):null\)')
     if ($shown.Count -ne 1) {
         Write-Warning "resident-clawd：显示条件命中 $($shown.Count) 次，已跳过。"
         return
     }
     $m = $shown[0]
-    $Scan.ModifiedTexts[$wrapper[0].Path] = $text.Substring(0, $m.Index) + "=!$($m.Groups[1].Value)?$($m.Groups[2].Value):null" + $text.Substring($m.Index + $m.Length)
+    $start = ([regex]::Matches($text.Substring(0, $m.Index), 'var \$=' + $id + '\(\d+\),\{mountKey:') | Select-Object -Last 1).Index
+    $body = $text.Substring($start, $m.Index - $start)
+    $layout = & $pick $body ('[,;]' + [regex]::Escape($m.Groups[2].Value) + '=(' + $id + ')&&\(' + $id + '\|\|(' + $id + ')==="spawning"\)')
+    $approval = & $pick $body ('pendingApproval:(' + $id + ')(?=[,}])')
+    $reconnecting = & $pick $body ('reconnecting:(' + $id + '),settledDials')
+    $working = & $pick $text ('EnginePromptHint,\{[^{}]*isWorking:(' + $id + ')\}')
+    if (-not ($layout -and $approval -and $reconnecting -and $working)) {
+        Write-Warning "resident-clawd：消息框状态的锚点不唯一，已跳过。"
+        return
+    }
+    $state = '{state:' + $layout.Groups[2].Value + '==="spawning"||' + $reconnecting.Groups[1].Value + '?"loading":' + $working.Groups[1].Value + '&&!' + $approval.Groups[1].Value + '?"working":void 0}'
+    $text = $text.Substring(0, $m.Index) + $m.Groups[1].Value + '=' + $layout.Groups[1].Value + '&&!' + $m.Groups[3].Value + '?' + $jsx + '(' + $clawd + ',' + $state + '):null' + $text.Substring($m.Index + $m.Length)
+
+    # the Clawd itself: no idle scene while it shows a state, and its animation loops then, the crab walk while loading
+    $card = $text.IndexOf('"data-testid":"start-card-clawd"')
+    $from = if ($card -ge 0) { $text.LastIndexOf('function ', $card) } else { -1 }
+    $head = if ($from -ge 0) { [regex]::Match($text.Substring($from), '^function ' + $id + '\((' + $id + ')\)\{') }
+    $part = if ($head.Success) { $text.Substring($from, $card - $from) } else { '' }
+    $scene = [regex]::Matches($part, '\{scene:(' + $id + '),loop:' + $id + ',onComplete:' + $id + ',canMove:' + $id + ',stand:' + $id + '\}=' + $id + '\(\)')
+    $play = [regex]::Matches($part, '(' + $id + ')=' + $id + '\(\$,\d+,(' + $id + '),(' + $id + '),0\)\|\|\(\$\[\d+\]=\{replayToken:\2,className:\3,replayOnClick:!0\}\)')
+    if ($scene.Count -ne 1 -or $play.Count -ne 1) {
+        Write-Warning "resident-clawd：Clawd 组件的锚点不符，已跳过。"
+        return
+    }
+    $props, $p, $s = $head.Groups[1].Value, $play[0], $scene[0]
+    # the later one first, so that the earlier index holds
+    $part = $part.Substring(0, $p.Index) + $p.Groups[1].Value + '={replayToken:' + $p.Groups[2].Value + ',className:' + $p.Groups[3].Value + ',replayOnClick:!0,listeningLoop:!!' + $props + '.state,animationUrl:' + $props + '.state==="loading"?"' + $crab.Groups[1].Value + '":void 0}' + $part.Substring($p.Index + $p.Length)
+    $part = $part.Substring(0, $s.Index + $s.Length) + ',' + $s.Groups[1].Value + '=' + $props + '.state?void 0:' + $s.Groups[1].Value + $part.Substring($s.Index + $s.Length)
+    $Scan.ModifiedTexts[$wrapper[0].Path] = $text.Substring(0, $from) + $part + $text.Substring($card)
     Write-Host "  已应用 resident-clawd：$($wrapper[0].Path)" -ForegroundColor Green
 }
 
