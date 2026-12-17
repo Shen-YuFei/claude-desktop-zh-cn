@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2667,6 +2667,9 @@ function Patch-AsarFrontendDirect {
     if ($ExtraPatches -contains "footer-mode") {
         Add-FooterModePatch $asarPath $scan
     }
+    if ($ExtraPatches -contains "subagent-model") {
+        Add-SubagentModelPatch $asarPath $scan
+    }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
@@ -3173,6 +3176,25 @@ function Add-QuietChangesPatch {
     }
     $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${1}!${4}&&(${2}||!${3})?null:')
     Write-Host "  已应用 quiet-notices（前端）：$($found[0].Path)" -ForegroundColor Green
+}
+
+function Add-SubagentModelPatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    # A subagent's detail names its model only where the app knows the name as a Claude model's; one it does not know
+    # (a mod's agent that runs another model) shows as named instead of not at all.
+    $id = '[A-Za-z_$][\w$]*'
+    $pattern = [regex]('(function ' + $id + '\((' + $id + ')\)\{if\(!\2\)return;var (' + $id + ')=(' + $id + ')\(\2\)\?\?\4\(' + $id + '\(\2\)\);if\(!\3\?\.internal\)return \3\?\3\.family!==void 0&&' + $id + '\.has\(\3\.family\)\?\3\.base:void 0:)(' + $id + '\.get\(\2\.trim\(\)\.toLowerCase\(\)\))\}')
+    $found = Find-FrontendEntry $AsarPath $Scan '.family!==void 0&&' $pattern
+    if ($found.Count -ne 1) {
+        Write-Warning "subagent-model：前端锚点命中 $($found.Count) 次，已跳过。"
+        return
+    }
+    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${1}(${5}??${2})}')
+    Write-Host "  已应用 subagent-model（前端）：$($found[0].Path)" -ForegroundColor Green
 }
 
 function Add-NicknamePatch {
