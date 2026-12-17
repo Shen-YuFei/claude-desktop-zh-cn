@@ -3248,7 +3248,8 @@ function Add-NicknamePatch {
 # for two seconds at least, so it never flickers; a flourish or a finale gives way at once to what the session does
 # next, and a turn ends only a second after the work stops. Its play stays: a click replays the move, a drag throws it,
 # left alone it dozes off. The composer drew it only while the session had no id yet; it now draws it whenever the start layout is
-# on, its wrapper passing the state on to it.
+# on, its wrapper passing the state on to it. Once the session is active it sits on the topmost of the boxes stacked
+# over the prompt box (queued messages, cards, mods' bands), as it sits on the prompt box when nothing is stacked there.
 function Add-ResidentClawdPatch {
     param(
         [string]$AsarPath,
@@ -3302,7 +3303,11 @@ function Add-ResidentClawdPatch {
     $w = $wrapper[0].Match
     $clawd, $jsx = $w.Groups[1].Value, $w.Groups[2].Value
     $text = $wrapper[0].Text
-    $text = $text.Substring(0, $w.Index) + 'function ' + $clawd + '(e){return ' + $jsx + '("div",{"data-quiet-clawd":"",className:"contents",children:' + $jsx + '(' + $w.Groups[3].Value + ',{' + $w.Groups[4].Value + ',state:e.state})})}' + $text.Substring($w.Index + $w.Length)
+    # The Clawd is a zero-height row of the dock's flex column, right above the prompt box's bands, and sits on the top
+    # edge of the row after it. The boxes the composer stacks over the prompt box (queued messages, cards) come before
+    # it, so once the session is active it goes first in the column and sits on the topmost of them; before that (a
+    # draft, a session starting) the start view's rows come before it too, and it keeps its place under them.
+    $text = $text.Substring(0, $w.Index) + 'function ' + $clawd + '(e){return ' + $jsx + '("div",{"data-quiet-clawd":"",className:"contents",children:' + $jsx + '(' + $w.Groups[3].Value + ',{' + $w.Groups[4].Value + '+(e.topmost?" order-first":""),state:e.state})})}' + $text.Substring($w.Index + $w.Length)
 
     # where the composer mounts it, and the composer's own names (read from its body, which starts with its props): the
     # start layout and the phase, the approval waited on and its tool, the reconnects, the stop, the work and the error
@@ -3327,7 +3332,7 @@ function Add-ResidentClawdPatch {
         return
     }
     $a = $approval.Groups[1].Value
-    $state = '{state:' + $layout.Groups[2].Value + '==="spawning"?"spawn":' + $reconnecting.Groups[1].Value + '||' + $redialing.Groups[1].Value + '?"reconnect":(' + $stopping.Groups[1].Value + ')?"stop":' + $a + '?' + $a + '.tool.name==="AskUserQuestion"?"ask":' + $a + '.tool.name==="ExitPlanMode"?"plan":"approve":' + $working.Groups[1].Value + '?"work":' + $failed.Groups[1].Value + '?"error":void 0}'
+    $state = '{state:' + $layout.Groups[2].Value + '==="spawning"?"spawn":' + $reconnecting.Groups[1].Value + '||' + $redialing.Groups[1].Value + '?"reconnect":(' + $stopping.Groups[1].Value + ')?"stop":' + $a + '?' + $a + '.tool.name==="AskUserQuestion"?"ask":' + $a + '.tool.name==="ExitPlanMode"?"plan":"approve":' + $working.Groups[1].Value + '?"work":' + $failed.Groups[1].Value + '?"error":void 0,topmost:' + $layout.Groups[2].Value + '==="active"}'
     # keyed by the composer's mount, so another session's turn never ends in this one's Clawd
     $text = $text.Substring(0, $m.Index) + $m.Groups[1].Value + '=' + $layout.Groups[1].Value + '&&!' + $m.Groups[3].Value + '?' + $jsx + '(' + $clawd + ',' + $state + ',' + $mount.Groups[1].Value + '):null' + $text.Substring($m.Index + $m.Length)
 
