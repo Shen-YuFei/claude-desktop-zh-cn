@@ -4,16 +4,52 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $settings = Get-Content -LiteralPath (Join-Path $root "auto-repatch.json") -Raw -Encoding UTF8 | ConvertFrom-Json
-# Desktop's own update stages the new package and quits, for Windows to register it; but the Cowork service runs from the
-# old package's folder, so the registration waits, and Desktop, started again, quits at once (12-18, 19.28495 to
-# 19.39161). With Desktop closed, stop the service and register the newest staged package, to be patched below.
-$registered = @(Get-AppxPackage -Name $settings.PackageName -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Version } -Descending)[0]
-$staged = @(Get-AppxPackage -AllUsers -Name $settings.PackageName -ErrorAction SilentlyContinue |
-        Where-Object { $registered -and [version]$_.Version -gt [version]$registered.Version } |
-        Sort-Object { [version]$_.Version } -Descending)[0]
-if ($staged -and -not (Get-Process -Name claude -ErrorAction SilentlyContinue)) {
-    Stop-Service -Name CoworkVMService -ErrorAction SilentlyContinue
-    Add-AppxPackage -RegisterByFamilyName -MainPackage $staged.PackageFullName
+function Test-DesktopRunning {
+    # Desktop's claude.exe runs from its package folder; a Claude Code CLI of the same name runs from elsewhere.
+    @(Get-CimInstance Win32_Process -Filter "Name = 'claude.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { $_.ExecutablePath -match '(?i)\\WindowsApps\\Claude_' }).Count -gt 0
+}
+
+# A manual run of the installer holds its lock while it restores and patches with Desktop closed: leave that run alone,
+# without spending an attempt, and look again next time. Hold the lock while registering a staged update below.
+$lock = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
+try {
+    try {
+        if (-not $lock.WaitOne(0)) {
+            exit 0
+        }
+    }
+    catch [System.Threading.AbandonedMutexException] {
+    }
+    try {
+        # Desktop's own update stages the new package and quits, for Windows to register it; but the Cowork service runs
+        # from the old package's folder, so the registration waits, and Desktop, started again, quits at once (12-18,
+        # 19.28495 to 19.39161). With Desktop closed, stop the service and register the newest staged package, to be
+        # patched below.
+        $registered = @(Get-AppxPackage -Name $settings.PackageName -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Version } -Descending)[0]
+        $staged = @(Get-AppxPackage -AllUsers -Name $settings.PackageName -ErrorAction SilentlyContinue |
+                Where-Object { $registered -and [version]$_.Version -gt [version]$registered.Version } |
+                Sort-Object { [version]$_.Version } -Descending)[0]
+        if ($staged -and -not (Test-DesktopRunning)) {
+            Stop-Service -Name CoworkVMService -ErrorAction SilentlyContinue
+            try {
+                Add-AppxPackage -RegisterByFamilyName -MainPackage $staged.PackageFullName
+            }
+            catch {
+                Set-Content -LiteralPath (Join-Path $root "auto-repatch.log") -Encoding UTF8 -Value "$(Get-Date -Format s) registering $($staged.PackageFullName) failed: $_"
+                throw
+            }
+            finally {
+                Start-Service -Name CoworkVMService -ErrorAction SilentlyContinue
+            }
+        }
+    }
+    finally {
+        $lock.ReleaseMutex()
+    }
+}
+finally {
+    $lock.Dispose()
 }
 
 $package = @(Get-AppxPackage -Name $settings.PackageName -ErrorAction SilentlyContinue |
@@ -42,22 +78,6 @@ if ($attempts -ge 3) {
     exit 0
 }
 
-# A manual run of the installer holds its lock while it restores and patches with Desktop closed: leave that run alone,
-# without spending an attempt, and look again next time.
-$lock = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
-try {
-    if (-not $lock.WaitOne(0)) {
-        exit 0
-    }
-    $lock.ReleaseMutex()
-}
-catch [System.Threading.AbandonedMutexException] {
-    $lock.ReleaseMutex()
-}
-finally {
-    $lock.Dispose()
-}
-
 $env:CLAUDE_ZH_SKIP_UPDATE_CHECK = "1"
 $options = @{
     Action = "install"
@@ -77,7 +97,7 @@ if (-not $patched) {
     # The installer closes Desktop and its Cowork service before it patches and leaves them closed when it fails, which
     # nobody sees from this hidden task: open them again.
     Start-Service -Name CoworkVMService -ErrorAction SilentlyContinue
-    if (-not (Get-Process -Name claude -ErrorAction SilentlyContinue)) {
+    if (-not (Test-DesktopRunning)) {
         Start-Process -FilePath "explorer.exe" -ArgumentList "shell:AppsFolder\$($package.PackageFamilyName)!Claude"
     }
 }
