@@ -4,6 +4,17 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $settings = Get-Content -LiteralPath (Join-Path $root "auto-repatch.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+# Desktop's own update stages the new package and quits, for Windows to register it; but the Cowork service runs from the
+# old package's folder, so the registration waits, and Desktop, started again, quits at once (12-18, 19.28495 to
+# 19.39161). With Desktop closed, stop the service and register the newest staged package, to be patched below.
+$registered = @(Get-AppxPackage -Name $settings.PackageName -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Version } -Descending)[0]
+$staged = @(Get-AppxPackage -AllUsers -Name $settings.PackageName -ErrorAction SilentlyContinue |
+        Where-Object { $registered -and [version]$_.Version -gt [version]$registered.Version } |
+        Sort-Object { [version]$_.Version } -Descending)[0]
+if ($staged -and -not (Get-Process -Name claude -ErrorAction SilentlyContinue)) {
+    Stop-Service -Name CoworkVMService -ErrorAction SilentlyContinue
+    Add-AppxPackage -RegisterByFamilyName -MainPackage $staged.PackageFullName
+}
 
 $package = @(Get-AppxPackage -Name $settings.PackageName -ErrorAction SilentlyContinue |
         Where-Object { $_.InstallLocation -and (Test-Path -LiteralPath $_.InstallLocation) } |
@@ -57,8 +68,9 @@ $options = @{
 if ($settings.DisplayName) {
     $options.DisplayName = [string]$settings.DisplayName
 }
-# The installer keeps its own log, install-windows.log next to this folder.
-& (Join-Path $PSScriptRoot "install_windows.ps1") @options *> $null
+# The installer keeps its own log, install-windows.log next to this folder, but under a redirect Windows PowerShell
+# leaves the warnings out of it, and with them every patch skipped: they go to auto-repatch.log beside it.
+& (Join-Path $PSScriptRoot "install_windows.ps1") @options *> (Join-Path $root "auto-repatch.log")
 $exitCode = $LASTEXITCODE
 $patched = ($exitCode -eq 0) -and (Test-Path -LiteralPath $marker)
 if (-not $patched) {
