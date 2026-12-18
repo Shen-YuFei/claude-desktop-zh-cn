@@ -3371,8 +3371,10 @@ function Add-ResidentClawdPatch {
     }
     $c, $moving, $idle = $scene[0].Groups[1].Value, $scene[0].Groups[2].Value, $scene[0].Groups[3].Value
     $gone, $grip = $away[0].Groups[1].Value, $away[0].Groups[2].Value
-    $hidden = [regex]::Matches($part, '`\$\{(' + $id + ')\} \$\{' + [regex]::Escape($c) + '\|\|' + [regex]::Escape($gone) + '(?=\?"invisible":""\})')
-    $player = [regex]::Matches($part, [regex]::Escape($jsx) + '\((' + $id + '),\{\.\.\.' + [regex]::Escape($c) + ',loop:' + $id + ',onComplete:' + $id + ',className:(' + $id + ')\}\)')
+    # 19.39161 adds a term after these two, the page Clawd a plugin draws
+    $hidden = [regex]::Matches($part, '`\$\{(' + $id + ')\} \$\{' + [regex]::Escape($c) + '\|\|' + [regex]::Escape($gone) + '(?=(?:\|\|' + $id + ')*\?"invisible":""\})')
+    # by the wrapper's jsx before 19.39161, by another jsx function since
+    $player = [regex]::Matches($part, $id + '\((' + $id + '),\{\.\.\.' + [regex]::Escape($c) + ',loop:' + $id + ',onComplete:' + $id + ',className:(' + $id + ')\}\)')
     $kids = [regex]::Matches($part, $id + '\(' + $id + ',' + $id + '\(' + $id + ',(' + $id + ')\)\)\),' + $id + '=`pointer-events-none relative h-0 ')
     $hook = [regex]::Matches($text, 'function ' + [regex]::Escape($idle) + '\(\)\{[\s\S]*?\}function ')
     $hookText = if ($hook.Count -eq 1) { $hook[0].Value } else { '' }
