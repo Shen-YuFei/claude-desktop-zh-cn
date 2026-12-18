@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model", "plain-toast")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2670,6 +2670,9 @@ function Patch-AsarFrontendDirect {
     if ($ExtraPatches -contains "subagent-model") {
         Add-SubagentModelPatch $asarPath $scan
     }
+    if ($ExtraPatches -contains "plain-toast") {
+        Add-PlainToastPatch $asarPath $scan
+    }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
@@ -3195,6 +3198,24 @@ function Add-SubagentModelPatch {
     }
     $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${1}(${5}??${2})}')
     Write-Host "  已应用 subagent-model（前端）：$($found[0].Path)" -ForegroundColor Green
+}
+
+function Add-PlainToastPatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    # A mod's toast shows its text alone, not "<plugin>: <text>"; the text was already cleaned when its frame was read.
+    $id = '[A-Za-z_$][\w$]*'
+    $pattern = [regex]('\(' + $id + '\((' + $id + ')\.plugin,(' + $id + '\(\1\.text\))\)(,\{timeout:Math\.max\(\1\.timeoutMs,)')
+    $found = Find-FrontendEntry $AsarPath $Scan 'engine-notice:' $pattern
+    if ($found.Count -ne 1) {
+        Write-Warning "plain-toast：前端锚点命中 $($found.Count) 次，已跳过。"
+        return
+    }
+    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '(${2}${3}')
+    Write-Host "  已应用 plain-toast（前端）：$($found[0].Path)" -ForegroundColor Green
 }
 
 function Add-NicknamePatch {
