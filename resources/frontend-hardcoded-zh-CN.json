@@ -15608,6 +15608,10 @@
     "let _st={\"Concise\":\"简洁\",\"Explanatory\":\"解释型\",\"Learning\":\"引导学习\",\"Proactive\":\"主动\"};if(e!==\"default\")return _st[e]||e;"
   ],
   [
+    "label:n.some(e=>e.toLowerCase()===r)?i:dh(t,i,n)",
+    "label:dh(t,i,n)"
+  ],
+  [
     "r.length===0||e.has(t)||(e.add(t),C.push({value:r,label:r}))",
     "r.length===0||e.has(t)||(e.add(t),C.push({value:r,label:({\"Concise\":\"简洁\",\"Explanatory\":\"解释型\",\"Learning\":\"引导学习\",\"Proactive\":\"主动\"}[r]||r)}))"
   ],

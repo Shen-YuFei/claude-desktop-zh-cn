@@ -15612,6 +15612,10 @@
     "let _st={\"Concise\":\"簡潔\",\"Explanatory\":\"解釋型\",\"Learning\":\"引導學習\",\"Proactive\":\"主動\"};if(e!==\"default\")return _st[e]||e;"
   ],
   [
+    "label:n.some(e=>e.toLowerCase()===r)?i:dh(t,i,n)",
+    "label:dh(t,i,n)"
+  ],
+  [
     "r.length===0||e.has(t)||(e.add(t),C.push({value:r,label:r}))",
     "r.length===0||e.has(t)||(e.add(t),C.push({value:r,label:({\"Concise\":\"簡潔\",\"Explanatory\":\"解釋型\",\"Learning\":\"引導學習\",\"Proactive\":\"主動\"}[r]||r)}))"
   ],
