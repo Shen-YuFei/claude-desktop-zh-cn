@@ -9065,16 +9065,25 @@ function Register-AutoRepatch {
     $checker = Join-Path $root "scripts\auto-repatch.ps1"
     $action = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR "System32\conhost.exe") `
         -Argument "--headless powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$checker`""
+    # Windows logs event 658 when it defers registering a package whose app still runs, as for every Desktop update:
+    # a run then registers it as soon as Desktop closes, without waiting for the next ten minutes. Any package's
+    # deferral starts it (a few a month); the check itself tells Desktop's. The delay lets the update's step finish.
+    $log = "Microsoft-Windows-AppXDeploymentServer/Operational"
+    $deferred = New-CimInstance -ClientOnly -CimClass (Get-CimClass -ClassName MSFT_TaskEventTrigger -Namespace Root/Microsoft/Windows/TaskScheduler)
+    $deferred.Enabled = $true
+    $deferred.Delay = "PT30S"
+    $deferred.Subscription = "<QueryList><Query Id=`"0`" Path=`"$log`"><Select Path=`"$log`">*[System[EventID=658]]</Select></Query></QueryList>"
     $triggers = @(
         (New-ScheduledTaskTrigger -AtLogOn -User $user),
-        (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 10))
+        (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 10)),
+        $deferred
     )
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Highest
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
         -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
     Register-ScheduledTask -TaskName $script:AutoRepatchTaskName -Action $action -Trigger $triggers `
         -Principal $principal -Settings $settings -Force | Out-Null
-    Write-Host "  已登记计划任务 $($script:AutoRepatchTaskName)：登录时和每 10 分钟检查一次，$($package.Name) 更新后自动重打补丁（运行 $root 下的副本）" -ForegroundColor Green
+    Write-Host "  已登记计划任务 $($script:AutoRepatchTaskName)：登录时、每 10 分钟和 Windows 延迟注册更新时检查，$($package.Name) 更新后自动重打补丁（运行 $root 下的副本）" -ForegroundColor Green
 }
 
 function Unregister-AutoRepatch {

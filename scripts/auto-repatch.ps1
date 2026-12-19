@@ -10,6 +10,22 @@ function Test-DesktopRunning {
             Where-Object { $_.ExecutablePath -match '(?i)\\WindowsApps\\Claude_' }).Count -gt 0
 }
 
+# Desktop's own update stages the new package and quits, for Windows to register it; but the Cowork service runs from
+# the old package's folder, so the registration waits, and Desktop, started again, quits at once (12-18, 19.28495 to
+# 19.39161). With Desktop closed, stop the service and register the newest staged package, to be patched below.
+$registered = @(Get-AppxPackage -Name $settings.PackageName -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Version } -Descending)[0]
+$staged = @(Get-AppxPackage -AllUsers -Name $settings.PackageName -ErrorAction SilentlyContinue |
+        Where-Object { $registered -and [version]$_.Version -gt [version]$registered.Version } |
+        Sort-Object { [version]$_.Version } -Descending)[0]
+# Windows logs the deferral (event 658, a trigger of this task) while Desktop still runs, and Desktop left open to
+# relaunch later runs on with the update staged: wait for it to close, within the task's 30 minutes.
+if ($staged) {
+    $deadline = (Get-Date).AddMinutes(20)
+    while ((Test-DesktopRunning) -and (Get-Date) -lt $deadline) {
+        Start-Sleep -Seconds 5
+    }
+}
+
 # A manual run of the installer holds its lock while it restores and patches with Desktop closed: leave that run alone,
 # without spending an attempt, and look again next time. Hold the lock while registering a staged update below.
 $lock = New-Object System.Threading.Mutex($false, "Global\ClaudeDesktopZhCn-Installer")
@@ -22,14 +38,6 @@ try {
     catch [System.Threading.AbandonedMutexException] {
     }
     try {
-        # Desktop's own update stages the new package and quits, for Windows to register it; but the Cowork service runs
-        # from the old package's folder, so the registration waits, and Desktop, started again, quits at once (12-18,
-        # 19.28495 to 19.39161). With Desktop closed, stop the service and register the newest staged package, to be
-        # patched below.
-        $registered = @(Get-AppxPackage -Name $settings.PackageName -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Version } -Descending)[0]
-        $staged = @(Get-AppxPackage -AllUsers -Name $settings.PackageName -ErrorAction SilentlyContinue |
-                Where-Object { $registered -and [version]$_.Version -gt [version]$registered.Version } |
-                Sort-Object { [version]$_.Version } -Descending)[0]
         if ($staged -and -not (Test-DesktopRunning)) {
             Stop-Service -Name CoworkVMService -ErrorAction SilentlyContinue
             try {
