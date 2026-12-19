@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model", "plain-toast", "band-after-stop")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model", "plain-toast", "band-after-stop", "band-keep")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2676,6 +2676,9 @@ function Patch-AsarFrontendDirect {
     if ($ExtraPatches -contains "band-after-stop") {
         Add-BandAfterStopPatch $asarPath $scan
     }
+    if ($ExtraPatches -contains "band-keep") {
+        Add-BandKeepPatch $asarPath $scan
+    }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
@@ -3240,6 +3243,31 @@ function Add-BandAfterStopPatch {
     }
     $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${head}${r}&&${i}!==${t}&&(${i}!==void 0&&${t}!=null?queueMicrotask(()=>${store}.getState().markLive(${s})):${a}(${t})),!${r}&&${i}!==void 0&&${i}!==${t}&&${a}(void 0),')
     Write-Host "  已应用 band-after-stop（前端）：$($found[0].Path)" -ForegroundColor Green
+}
+
+function Add-BandKeepPatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    # The band above the prompt keeps its last drawing until the engine answers anew. The page hides it while the
+    # session is marked ended (a Stop or take-back sends a close), and on opening a session it shows the kept drawing
+    # only when the props asked with (focus, whether a turn runs, width) are those it was drawn for.
+    $id = '[A-Za-z_$][\w$]*'
+    $shown = [regex]('(?<head>isSeated:\(\)=>(?<c>' + $id + ')!=="Pane"[\s\S]{0,800}?var (?<z>' + $id + ')=' + $id + '\(' + $id + ',(?<g>' + $id + ')\),' + $id + '=)(?<y>' + $id + ')\?\k<g>:\k<z>,')
+    $kept = [regex]('(?<head>function ' + $id + '\((?<e>' + $id + '),(?<k>' + $id + '),(?<p>' + $id + '),' + $id + '=!1\)\{let ' + $id + '=\k<e>\.entries\.get\(\k<k>\),[^;]{0,80};if\(' + $id + '!==void 0\)return ' + $id + ';let (?<o>' + $id + ')=\k<e>\.kept\.get\(\k<k>\);return \k<o>!==void 0&&\k<p>!==void 0&&\k<o>\.propsKey!==\k<p>)\?void 0:')
+    $shownAt = Find-FrontendEntry $AsarPath $Scan 'isSeated:()=>' $shown
+    $keptAt = Find-FrontendEntry $AsarPath $Scan '.kept.get(' $kept
+    if ($shownAt.Count -ne 1 -or $keptAt.Count -ne 1) {
+        Write-Warning "band-keep：前端锚点命中 $($shownAt.Count)/$($keptAt.Count) 次，已跳过。"
+        return
+    }
+    $Scan.ModifiedTexts[$shownAt[0].Path] = $shown.Replace($shownAt[0].Text, '${head}${y}||${c}==="AbovePrompt"?${g}:${z},')
+    # the key joins session, component and request id with NUL characters
+    $keptText = if ($Scan.ModifiedTexts.ContainsKey($keptAt[0].Path)) { $Scan.ModifiedTexts[$keptAt[0].Path] } else { $keptAt[0].Text }
+    $Scan.ModifiedTexts[$keptAt[0].Path] = $kept.Replace($keptText, '${head}&&!${k}.includes("\0AbovePrompt\0")?void 0:')
+    Write-Host "  已应用 band-keep（前端）：$($shownAt[0].Path)、$($keptAt[0].Path)" -ForegroundColor Green
 }
 
 function Add-NicknamePatch {
