@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model", "plain-toast")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model", "plain-toast", "band-after-stop")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2673,6 +2673,9 @@ function Patch-AsarFrontendDirect {
     if ($ExtraPatches -contains "plain-toast") {
         Add-PlainToastPatch $asarPath $scan
     }
+    if ($ExtraPatches -contains "band-after-stop") {
+        Add-BandAfterStopPatch $asarPath $scan
+    }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     foreach ($candidate in $scan.RuntimeCandidates.GetEnumerator()) {
@@ -3216,6 +3219,27 @@ function Add-PlainToastPatch {
     }
     $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '(${2}${3}')
     Write-Host "  已应用 plain-toast（前端）：$($found[0].Path)" -ForegroundColor Green
+}
+
+function Add-BandAfterStopPatch {
+    param(
+        [string]$AsarPath,
+        $Scan
+    )
+
+    # A Stop or take-back that ends a turn while the session's process keeps running sends a close, and the page then
+    # marks the session ended, so every engine-drawn site of it (the band above the prompt among them) draws nothing
+    # until a process starts again. A draw the engine answers after that proves the process is there: it marks the
+    # session live, and the result held when it ended still stays hidden.
+    $id = '[A-Za-z_$][\w$]*'
+    $pattern = [regex]('(?<head>function ' + $id + '\((?<s>' + $id + '),(?<t>' + $id + ')\)\{var (?<m>' + $id + ')=' + $id + '\(2\),(?<n>' + $id + ')=' + $id + '\(\k<m>,0,\k<s>,' + $id + '=>\k<s>!==void 0&&' + $id + '\.ended\[\k<s>\]===!0\),(?<r>' + $id + ')=(?<store>' + $id + ')\(\k<n>\),\{0:(?<i>' + $id + '),1:(?<a>' + $id + ')\}=' + $id + '\(void 0\);return )\k<r>&&\k<i>!==\k<t>&&\k<a>\(\k<t>\),')
+    $found = Find-FrontendEntry $AsarPath $Scan '.ended[' $pattern
+    if ($found.Count -ne 1) {
+        Write-Warning "band-after-stop：前端锚点命中 $($found.Count) 次，已跳过。"
+        return
+    }
+    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${head}${r}&&${i}!==${t}&&(${i}!==void 0&&${t}!=null?queueMicrotask(()=>${store}.getState().markLive(${s})):${a}(${t})),!${r}&&${i}!==void 0&&${i}!==${t}&&${a}(void 0),')
+    Write-Host "  已应用 band-after-stop（前端）：$($found[0].Path)" -ForegroundColor Green
 }
 
 function Add-NicknamePatch {
