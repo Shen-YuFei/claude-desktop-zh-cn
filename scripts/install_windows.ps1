@@ -3313,16 +3313,17 @@ function Add-NicknamePatch {
 # resident-clawd: the Clawd that sits on the prompt box of a new session stays on it once the conversation starts and
 # acts out what the session does with Desktop's own pixel Clawd: the sheets and moves of the game Desktop shows when it
 # is offline, read from app.asar, laid out like the prompt box's Lottie Clawd and drawn by the scene player of its naps.
-# Claude starting a turn makes it hop; while Claude works it goes round typing on its laptop, thinking, typing at a desk
-# and looking around; it points at an approval, waves at a question and lights a bulb over a plan; it crab-walks while
-# the session starts, runs while it reconnects, turns round while it stops, facepalms and reels over an error, and
-# sulks after a turn you stopped. A finished turn gets a dance that grows with the turn, up to the game's own finale,
-# and now and then an idle Clawd does one of the game's flourishes. Moves change only where one ends and a state shows
-# for two seconds at least, so it never flickers; a flourish or a finale gives way at once to what the session does
-# next, and a turn ends only a second after the work stops. Its play stays: a click replays the move, a drag throws it,
-# left alone it dozes off. The composer drew it only while the session had no id yet; it now draws it whenever the start layout is
-# on, its wrapper passing the state on to it. Once the session is active it sits on the topmost of the boxes stacked
-# over the prompt box (queued messages, cards, mods' bands), as it sits on the prompt box when nothing is stacked there.
+# Claude starting a turn makes it hop; while Claude works it goes round typing on its laptop, thinking, lighting a bulb,
+# typing at a desk, looking around, meditating and swaying; it points at an approval, waves at a question and lights a
+# bulb over a plan; it crab-walks while the session starts, runs while it reconnects, turns round while it stops,
+# facepalms and reels over an error, and sulks after a turn you stopped. A finished turn gets a dance that grows with
+# the turn, up to the game's own finale, and now and then an idle Clawd does one of the game's flourishes. Moves change
+# only where one ends and a state shows for two seconds at least, so it never flickers; a flourish or a finale gives way
+# at once to what the session does next, and a turn ends only a second after the work stops. Its play stays: a click
+# replays the move, a drag throws it, left alone it dozes off. The composer drew it only while the session had no id
+# yet; it now draws it whenever the start layout is on, its wrapper passing the state on to it. Once the session is
+# active it sits on the topmost of the boxes stacked over the prompt box (queued messages, cards, mods' bands), as it
+# sits on the prompt box when nothing is stacked there.
 function Add-ResidentClawdPatch {
     param(
         [string]$AsarPath,
@@ -3495,7 +3496,7 @@ function claudeZhClawdFile(name) {
 // what Clawd plays while the session is in each state; work goes round its list
 var claudeZhClawdPlan = {
   spawn: ["crabRun"], reconnect: ["run"], stop: ["turning"], approve: ["point"], ask: ["wave"], plan: ["lightbulb"], error: ["dizzy"],
-  work: ["laptop", "thinking", "thinking", "desktop", "lookAround", "lookAround"]
+  work: ["laptop", "thinking", "lightbulb", "desktop", "lookAround", "meditate", "thinking", "sway", "lookAround"]
 };
 // the game's own idle flourishes, now and then while nothing goes on
 var claudeZhClawdIdle = ["sway", "meditate", "hula", "walk"];
