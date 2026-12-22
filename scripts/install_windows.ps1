@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "footer-mode", "subagent-model", "plain-toast", "band-after-stop", "band-keep")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "subagent-model", "plain-toast", "band-keep", "named-redraw")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -2655,29 +2655,8 @@ function Patch-AsarFrontendDirect {
         }
     }
 
-    if ($ExtraPatches -contains "quiet-notices") {
-        Add-QuietChangesPatch $asarPath $scan
-    }
-    if ($ExtraPatches -contains "nickname") {
-        Add-NicknamePatch $asarPath $scan
-    }
-    if ($ExtraPatches -contains "resident-clawd") {
-        Add-ResidentClawdPatch $asarPath $scan
-    }
-    if ($ExtraPatches -contains "footer-mode") {
-        Add-FooterModePatch $asarPath $scan
-    }
-    if ($ExtraPatches -contains "subagent-model") {
-        Add-SubagentModelPatch $asarPath $scan
-    }
-    if ($ExtraPatches -contains "plain-toast") {
-        Add-PlainToastPatch $asarPath $scan
-    }
-    if ($ExtraPatches -contains "band-after-stop") {
-        Add-BandAfterStopPatch $asarPath $scan
-    }
-    if ($ExtraPatches -contains "band-keep") {
-        Add-BandKeepPatch $asarPath $scan
+    if ($ExtraPatches) {
+        Add-FrontendPatches $asarPath $scan.AssetsDir $scan.ModifiedTexts
     }
 
     $runtimeBundles = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
@@ -3030,257 +3009,188 @@ function Merge-LocaleOverride {
     return $merged.Changed
 }
 
-function Patch-SshResume {
-    param(
-        [string]$ResourcesPath,
-        [switch]$Takeover
-    )
-
-    $asarPath = Join-Path $ResourcesPath "app.asar"
-
-    $firstAnchor = 'marks:String.raw`m() {'
-    $firstPattern = [regex]::new([regex]::Escape($firstAnchor))
-    $secondPattern = [regex]'(END \{ exit bad \}''; \}`\},[A-Za-z_$][\w$]*=)67108864,'
-    $parsed = Read-AsarHeaderFromFile $asarPath
-    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_ -cmatch '^\.vite/build/[^/]+\.js$' }
-    $firstCount = 0
-    foreach ($entryPath in $entryPaths) {
-        $text = [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $asarPath $parsed $entryPath -NoEnumerate))
-        $count = $firstPattern.Matches($text).Count
-        if ($count -eq 0) { continue }
-        $firstCount += $count
-        $targetPath = $entryPath
-        $targetText = $text
-    }
-
-    if ($firstCount -ne 1) {
-        Write-Warning "ssh-resume：锚点 1 命中 $firstCount 次，已跳过。"
-        return $false
-    }
-
-    $secondCount = $secondPattern.Matches($targetText).Count
-    if ($secondCount -ne 1) {
-        Write-Warning "ssh-resume：锚点 2 命中 $secondCount 次，已跳过（$targetPath）。"
-        return $false
-    }
-    # A session resumed many times without a new message has only metadata in the 64 KiB head and tail the list reads; its title counts as one
-    $listPattern = [regex]'(![A-Za-z_$][\w$]*\.some\(\(([A-Za-z_$][\w$]*)=>\(\2\.type==="user"\|\|\2\.type==="assistant")(\)&&\2\.isSidechain!==!0\)\)\)return;let [A-Za-z_$][\w$]*=[A-Za-z_$][\w$]*\.map\(\(\2=>[A-Za-z_$][\w$.]*\(\2\.entrypoint\)\))'
-    $listCount = $listPattern.Matches($targetText).Count
-    if ($listCount -ne 1) {
-        Write-Warning "ssh-resume：锚点 3 命中 $listCount 次，已跳过（$targetPath）。"
-        return $false
-    }
-    # ssh-takeover: skip the refusal of a session another process on the host has open; the host's launcher hands it over
-    $thirdPattern = [regex]'(Math\.abs\([A-Za-z_$][\w$]*\)>[A-Za-z_$][\w$]*&&)(await [A-Za-z_$][\w$]*\([A-Za-z_$][\w$]*,"open",)'
-    if ($Takeover) {
-        $thirdCount = $thirdPattern.Matches($targetText).Count
-        if ($thirdCount -ne 1) {
-            Write-Warning "ssh-takeover：锚点命中 $thirdCount 次，已跳过整个 ssh-resume（$targetPath）。"
-            return $false
-        }
-    }
-
-    $patchedText = $targetText.Replace($firstAnchor, 'marks:String.raw`m() { return 0; }; m_orig() {')
-    $patchedText = $secondPattern.Replace($patchedText, '${1}4294967296,')
-    $patchedText = $listPattern.Replace($patchedText, '${1}||${2}.type==="custom-title"${3}')
-    if ($Takeover) {
-        $patchedText = $thirdPattern.Replace($patchedText, '${1}!1&&${2}')
-    }
-    Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
-    Write-Host "  已应用 ssh-resume$(if ($Takeover) { ' + ssh-takeover' })：$targetPath" -ForegroundColor Green
-    return $true
-}
-
-# quiet-notices: a session on a host whose launcher starts Claude Code never gets this computer's skills and plugins; mark that notice as told instead of posting it
-function Patch-QuietPluginNotice {
-    param([string]$ResourcesPath)
-
-    $asarPath = Join-Path $ResourcesPath "app.asar"
-    $pattern = [regex]'([A-Za-z_$][\w$]*)\.blockedPluginsNotified\|\|\(\1\.blockedPluginsNotified=!0,[A-Za-z_$][\w$]*\(\1,[A-Za-z_$][\w$]*\.t\)\)'
-    $parsed = Read-AsarHeaderFromFile $asarPath
-    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_ -cmatch '^\.vite/build/[^/]+\.js$' }
-    $count = 0
-    foreach ($entryPath in $entryPaths) {
-        $text = [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $asarPath $parsed $entryPath -NoEnumerate))
-        $hits = $pattern.Matches($text).Count
-        if ($hits -eq 0) { continue }
-        $count += $hits
-        $targetPath = $entryPath
-        $targetText = $text
-    }
-    if ($count -ne 1) {
-        Write-Warning "quiet-notices：主进程锚点命中 $count 次，已跳过。"
-        return $false
-    }
-    $patchedText = $pattern.Replace($targetText, '${1}.blockedPluginsNotified=!0')
-    Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
-    Write-Host "  已应用 quiet-notices（主进程）：$targetPath" -ForegroundColor Green
-    return $true
-}
-
-# -DisplayName: without an account, 3P mode names the person after the OS user; put the given name before that fallback
-function Patch-DisplayName {
-    param(
-        [string]$ResourcesPath,
-        [string]$Name
-    )
-
-    $asarPath = Join-Path $ResourcesPath "app.asar"
-    $pattern = [regex]'(let ([A-Za-z_$][\w$]*)=)([A-Za-z_$][\w$]*\(\);return \2\?\{name:\2,source:"os"\}:void 0)'
-    $parsed = Read-AsarHeaderFromFile $asarPath
-    $entryPaths = Get-AsarEntryPaths $parsed["Header"] | Where-Object { $_ -cmatch '^\.vite/build/[^/]+\.js$' }
-    $count = 0
-    foreach ($entryPath in $entryPaths) {
-        $text = [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $asarPath $parsed $entryPath -NoEnumerate))
-        $hits = $pattern.Matches($text).Count
-        if ($hits -eq 0) { continue }
-        $count += $hits
-        $targetPath = $entryPath
-        $targetText = $text
-    }
-    if ($count -ne 1) {
-        Write-Warning "DisplayName：锚点命中 $count 次，已跳过。"
-        return $false
-    }
-    $literal = ConvertTo-Json -InputObject $Name -Compress
-    $patchedText = $pattern.Replace($targetText, { param($m) $m.Groups[1].Value + $literal + '||' + $m.Groups[3].Value })
-    Set-AsarEntryContent -AsarPath $asarPath -ResourcesPath $ResourcesPath -EntryPath $targetPath -Content ([Text.Encoding]::UTF8.GetBytes($patchedText))
-    Write-Host "  已应用 DisplayName：$targetPath" -ForegroundColor Green
-    return $true
-}
-
-# quiet-notices: a command whose changes could not be read and that lists no file counts as having no diff, so a folder outside Git gets no "Some changes may not be listed" card
-function Find-FrontendEntry {
+function Read-AsarScripts {
     param(
         [string]$AsarPath,
-        $Scan,
+        [string]$Folder
+    )
+
+    # The scripts right in a folder of the archive, path to text, read once for all the extra patches of its side.
+    $parsed = Read-AsarHeaderFromFile $AsarPath
+    $start = [int64]8 + [int64]$parsed["HeaderSize"]
+    $scripts = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
+    $reader = [IO.BinaryReader]::new([IO.File]::OpenRead($AsarPath))
+    try {
+        foreach ($file in (Get-AsarEntryNode $parsed["Header"] $Folder).files.PSObject.Properties) {
+            if (-not $file.Name.EndsWith(".js", [StringComparison]::Ordinal)) { continue }
+            $null = $reader.BaseStream.Seek($start + [int64]$file.Value.offset, [IO.SeekOrigin]::Begin)
+            $scripts["$Folder/$($file.Name)"] = [Text.Encoding]::UTF8.GetString($reader.ReadBytes([int]$file.Value.size))
+        }
+    }
+    finally {
+        $reader.Dispose()
+    }
+    return ,$scripts
+}
+
+function Find-ScriptMatch {
+    param(
+        $Scripts,
+        $Modified,
         [string]$Needle,
         [regex]$Pattern
     )
 
-    # Every match of the pattern among the frontend scripts, as already patched in this run.
-    $parsed = Read-AsarHeaderFromFile $AsarPath
-    $prefix = "$($Scan.AssetsDir)/"
+    # Every match of the pattern among the scripts that hold the needle, as already edited in this run.
     $found = @()
-    foreach ($entryPath in (Get-AsarEntryPaths $parsed["Header"])) {
-        if (-not ($entryPath.StartsWith($prefix, [StringComparison]::Ordinal) -and $entryPath.EndsWith(".js", [StringComparison]::Ordinal))) { continue }
-        $text = if ($Scan.ModifiedTexts.ContainsKey($entryPath)) { $Scan.ModifiedTexts[$entryPath] } else { [Text.Encoding]::UTF8.GetString((Read-AsarEntryBytes $AsarPath $parsed $entryPath -NoEnumerate)) }
+    foreach ($entry in $Scripts.GetEnumerator()) {
+        $text = if ($Modified.ContainsKey($entry.Key)) { $Modified[$entry.Key] } else { $entry.Value }
         if (-not $text.Contains($Needle)) { continue }
-        foreach ($match in $Pattern.Matches($text)) { $found += @{ Path = $entryPath; Text = $text; Match = $match } }
+        foreach ($match in $Pattern.Matches($text)) { $found += @{ Path = $entry.Key; Text = $text; Match = $match } }
     }
     return ,$found
 }
 
-function Add-QuietChangesPatch {
+function Edit-Scripts {
     param(
-        [string]$AsarPath,
-        $Scan
+        $Scripts,
+        $Modified,
+        [string]$Label,
+        [object[]]$Edits
     )
 
-    $pattern = [regex]'(([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.unavailable===!0,([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.shared===!0,([A-Za-z_$][\w$]*)=[A-Za-z_$][\w$]*\.skipped===!0;return [A-Za-z_$][\w$]*===0&&)!\2&&!\3&&!\4\?null:'
-    $found = Find-FrontendEntry $AsarPath $Scan '.unavailable===!0,' $pattern
-    if ($found.Count -ne 1) {
-        Write-Warning "quiet-notices：前端锚点命中 $($found.Count) 次，已跳过。"
-        return
+    # One patch: each edit is a needle, a pattern and what the pattern's one match becomes. In a Desktop version where
+    # one of them matches any other number of times, the whole patch is left out.
+    $edited = [ordered]@{}
+    foreach ($edit in $Edits) {
+        $needle, $pattern, $replacement = $edit
+        $found = Find-ScriptMatch $Scripts $Modified $needle $pattern
+        if ($found.Count -ne 1) {
+            Write-Warning "${Label}：锚点 $needle 命中 $($found.Count) 次，已跳过。"
+            return
+        }
+        $path = $found[0].Path
+        $text = if ($edited.Contains($path)) { $edited[$path] } else { $found[0].Text }
+        $edited[$path] = ([regex]$pattern).Replace($text, $replacement)
     }
-    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${1}!${4}&&(${2}||!${3})?null:')
-    Write-Host "  已应用 quiet-notices（前端）：$($found[0].Path)" -ForegroundColor Green
+    foreach ($path in $edited.Keys) { $Modified[$path] = $edited[$path] }
+    Write-Host "  已应用 ${Label}：$($edited.Keys -join '、')" -ForegroundColor Green
 }
 
-function Add-SubagentModelPatch {
-    param(
-        [string]$AsarPath,
-        $Scan
-    )
+function Patch-MainProcess {
+    param([string]$ResourcesPath)
 
-    # A subagent's detail names its model only where the app knows the name as a Claude model's; one it does not know
-    # (a mod's agent that runs another model) shows as named instead of not at all.
+    # The extra patches of the main process, app.asar rewritten once with all of them; true when it was.
+    $asarPath = Join-Path $ResourcesPath "app.asar"
+    $scripts = Read-AsarScripts $asarPath ".vite/build"
+    $modified = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
     $id = '[A-Za-z_$][\w$]*'
-    $pattern = [regex]('(function ' + $id + '\((' + $id + ')\)\{if\(!\2\)return;var (' + $id + ')=(' + $id + ')\(\2\)\?\?\4\(' + $id + '\(\2\)\);if\(!\3\?\.internal\)return \3\?\3\.family!==void 0&&' + $id + '\.has\(\3\.family\)\?\3\.base:void 0:)(' + $id + '\.get\(\2\.trim\(\)\.toLowerCase\(\)\))\}')
-    $found = Find-FrontendEntry $AsarPath $Scan '.family!==void 0&&' $pattern
-    if ($found.Count -ne 1) {
-        Write-Warning "subagent-model：前端锚点命中 $($found.Count) 次，已跳过。"
-        return
+
+    if ($ExtraPatches -contains "ssh-resume") {
+        $edits = @(
+            @('marks:String.raw`m() {', 'marks:String\.raw`m\(\) \{', 'marks:String.raw`m() { return 0; }; m_orig() {'),
+            @('END { exit bad }', ('(END \{ exit bad \}''; \}`\},' + $id + '=)67108864,'), '${1}4294967296,'),
+            # A session resumed many times without a new message has only metadata in the 64 KiB head and tail the list
+            # reads; its title counts as one.
+            @('.isSidechain!==!0)))return;', ('(!' + $id + '\.some\(\((' + $id + ')=>\(\2\.type==="user"\|\|\2\.type==="assistant")(\)&&\2\.isSidechain!==!0\)\)\)return;let ' + $id + '=' + $id + '\.map\(\(\2=>[A-Za-z_$][\w$.]*\(\2\.entrypoint\)\))'), '${1}||${2}.type==="custom-title"${3}')
+        )
+        if ($ExtraPatches -contains "ssh-takeover") {
+            # Skip the refusal of a session another process on the host has open; the host's launcher hands it over.
+            $edits += ,@(',"open",', ('(Math\.abs\(' + $id + '\)>' + $id + '&&)(await ' + $id + '\(' + $id + ',"open",)'), '${1}!1&&${2}')
+        }
+        Edit-Scripts $scripts $modified "ssh-resume$(if ($edits.Count -gt 3) { ' + ssh-takeover' })" $edits
     }
-    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${1}(${5}??${2})}')
-    Write-Host "  已应用 subagent-model（前端）：$($found[0].Path)" -ForegroundColor Green
+    if ($ExtraPatches -contains "quiet-notices") {
+        # A session on a host whose launcher starts Claude Code never gets this computer's skills and plugins; mark that
+        # notice as told instead of posting it.
+        Edit-Scripts $scripts $modified "quiet-notices（主进程）" (,@('.blockedPluginsNotified||(', ('(' + $id + ')\.blockedPluginsNotified\|\|\(\1\.blockedPluginsNotified=!0,' + $id + '\(\1,' + $id + '\.t\)\)'), '${1}.blockedPluginsNotified=!0'))
+    }
+    if ($ExtraPatches -contains "named-redraw") {
+        # When what a mod draws changes, the engine names the drawings that did, and the page can ask for those alone;
+        # Desktop drops the names of a session on this computer or an SSH host, so each change had the page ask again for
+        # every kind of site, the rows' texts sent both ways: a status line drawn each second kept that going all along.
+        Edit-Scripts $scripts $modified "named-redraw" (,@('.subtype==="ui_invalidate"?', ('(function ' + $id + '\((' + $id + '),(' + $id + ')\)\{return \2\.type==="system"&&"subtype"in \2&&\2\.subtype==="ui_invalidate"\?)(' + $id + '\(\3\))(:null\})'), '${1}{...${4},instances:${2}.instances?.filter(e=>e.surface==="desktop").map(e=>({component:e.component,requestId:e.instance_id}))}${5}'))
+    }
+    if ($DisplayName) {
+        # Without an account, 3P mode names the person after the OS user; put the given name before that fallback.
+        $literal = (ConvertTo-Json -InputObject $DisplayName -Compress).Replace('$', '$$')
+        Edit-Scripts $scripts $modified "DisplayName" (,@('source:"os"}', ('(let (' + $id + ')=)(' + $id + '\(\);return \2\?\{name:\2,source:"os"\}:void 0)'), "`${1}$literal||`${3}"))
+    }
+
+    if ($modified.Count -eq 0) {
+        return $false
+    }
+    $parsed = Read-AsarHeaderFromFile $asarPath
+    $payloadLength = (Get-Item -LiteralPath $asarPath).Length - 8 - [int64]$parsed["HeaderSize"]
+    $append = [IO.MemoryStream]::new()
+    foreach ($entry in $modified.GetEnumerator()) {
+        $content = $Utf8NoBom.GetBytes($entry.Value)
+        $node = Get-AsarEntryNode $parsed["Header"] $entry.Key
+        $node.offset = "$($payloadLength + $append.Length)"
+        $node.size = [int64]$content.Length
+        $node.integrity = [pscustomobject](Get-AsarIntegrityFromBytes $content)
+        $append.Write($content, 0, $content.Length)
+    }
+    Write-AsarArchiveWithHeader -AsarPath $asarPath -ResourcesPath $ResourcesPath -Parsed $parsed -Header $parsed["Header"] -Append $append.ToArray()
+    return $true
 }
 
-function Add-PlainToastPatch {
+function Add-FrontendPatches {
     param(
         [string]$AsarPath,
-        $Scan
+        [string]$AssetsDir,
+        $Modified
     )
 
-    # A mod's toast shows its text alone, not "<plugin>: <text>"; the text was already cleaned when its frame was read.
+    # The extra patches of the frontend, on its scripts as the localization left them.
+    $scripts = Read-AsarScripts $AsarPath $AssetsDir
     $id = '[A-Za-z_$][\w$]*'
-    $pattern = [regex]('\(' + $id + '\((' + $id + ')\.plugin,(' + $id + '\(\1\.text\))\)(,\{timeout:Math\.max\(\1\.timeoutMs,)')
-    $found = Find-FrontendEntry $AsarPath $Scan 'engine-notice:' $pattern
-    if ($found.Count -ne 1) {
-        Write-Warning "plain-toast：前端锚点命中 $($found.Count) 次，已跳过。"
-        return
+
+    if ($ExtraPatches -contains "quiet-notices") {
+        # A command whose changes could not be read and that lists no file counts as having no diff, so a folder outside
+        # Git gets no "Some changes may not be listed" card.
+        Edit-Scripts $scripts $Modified "quiet-notices（前端）" (,@('.unavailable===!0,', ('((' + $id + ')=' + $id + '\.unavailable===!0,(' + $id + ')=' + $id + '\.shared===!0,(' + $id + ')=' + $id + '\.skipped===!0;return ' + $id + '===0&&)!\2&&!\3&&!\4\?null:'), '${1}!${4}&&(${2}||!${3})?null:'))
     }
-    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '(${2}${3}')
-    Write-Host "  已应用 plain-toast（前端）：$($found[0].Path)" -ForegroundColor Green
-}
-
-function Add-BandAfterStopPatch {
-    param(
-        [string]$AsarPath,
-        $Scan
-    )
-
-    # A Stop or take-back that ends a turn while the session's process keeps running sends a close, and the page then
-    # marks the session ended, so every engine-drawn site of it (the band above the prompt among them) draws nothing
-    # until a process starts again. A draw the engine answers after that proves the process is there: it marks the
-    # session live, and the result held when it ended still stays hidden.
-    $id = '[A-Za-z_$][\w$]*'
-    $pattern = [regex]('(?<head>function ' + $id + '\((?<s>' + $id + '),(?<t>' + $id + ')\)\{var (?<m>' + $id + ')=' + $id + '\(2\),(?<n>' + $id + ')=' + $id + '\(\k<m>,0,\k<s>,' + $id + '=>\k<s>!==void 0&&' + $id + '\.ended\[\k<s>\]===!0\),(?<r>' + $id + ')=(?<store>' + $id + ')\(\k<n>\),\{0:(?<i>' + $id + '),1:(?<a>' + $id + ')\}=' + $id + '\(void 0\);return )\k<r>&&\k<i>!==\k<t>&&\k<a>\(\k<t>\),')
-    $found = Find-FrontendEntry $AsarPath $Scan '.ended[' $pattern
-    if ($found.Count -ne 1) {
-        Write-Warning "band-after-stop：前端锚点命中 $($found.Count) 次，已跳过。"
-        return
+    if ($ExtraPatches -contains "nickname") {
+        Add-NicknamePatch $scripts $Modified
     }
-    $Scan.ModifiedTexts[$found[0].Path] = $pattern.Replace($found[0].Text, '${head}${r}&&${i}!==${t}&&(${i}!==void 0&&${t}!=null?queueMicrotask(()=>${store}.getState().markLive(${s})):${a}(${t})),!${r}&&${i}!==void 0&&${i}!==${t}&&${a}(void 0),')
-    Write-Host "  已应用 band-after-stop（前端）：$($found[0].Path)" -ForegroundColor Green
-}
-
-function Add-BandKeepPatch {
-    param(
-        [string]$AsarPath,
-        $Scan
-    )
-
-    # The band above the prompt keeps its last drawing until the engine answers anew. The page hides it while the
-    # session is marked ended (a Stop or take-back sends a close), and on opening a session it shows the kept drawing
-    # only when the props asked with (focus, whether a turn runs, width) are those it was drawn for.
-    $id = '[A-Za-z_$][\w$]*'
-    $shown = [regex]('(?<head>isSeated:\(\)=>(?<c>' + $id + ')!=="Pane"[\s\S]{0,800}?var (?<z>' + $id + ')=' + $id + '\(' + $id + ',(?<g>' + $id + ')\),' + $id + '=)(?<y>' + $id + ')\?\k<g>:\k<z>,')
-    $kept = [regex]('(?<head>function ' + $id + '\((?<e>' + $id + '),(?<k>' + $id + '),(?<p>' + $id + '),' + $id + '=!1\)\{let ' + $id + '=\k<e>\.entries\.get\(\k<k>\),[^;]{0,80};if\(' + $id + '!==void 0\)return ' + $id + ';let (?<o>' + $id + ')=\k<e>\.kept\.get\(\k<k>\);return \k<o>!==void 0&&\k<p>!==void 0&&\k<o>\.propsKey!==\k<p>)\?void 0:')
-    $shownAt = Find-FrontendEntry $AsarPath $Scan 'isSeated:()=>' $shown
-    $keptAt = Find-FrontendEntry $AsarPath $Scan '.kept.get(' $kept
-    if ($shownAt.Count -ne 1 -or $keptAt.Count -ne 1) {
-        Write-Warning "band-keep：前端锚点命中 $($shownAt.Count)/$($keptAt.Count) 次，已跳过。"
-        return
+    if ($ExtraPatches -contains "resident-clawd") {
+        Add-ResidentClawdPatch $AsarPath $scripts $Modified
     }
-    $Scan.ModifiedTexts[$shownAt[0].Path] = $shown.Replace($shownAt[0].Text, '${head}${y}||${c}==="AbovePrompt"?${g}:${z},')
-    # the key joins session, component and request id with NUL characters
-    $keptText = if ($Scan.ModifiedTexts.ContainsKey($keptAt[0].Path)) { $Scan.ModifiedTexts[$keptAt[0].Path] } else { $keptAt[0].Text }
-    $Scan.ModifiedTexts[$keptAt[0].Path] = $kept.Replace($keptText, '${head}&&!${k}.includes("\0AbovePrompt\0")?void 0:')
-    Write-Host "  已应用 band-keep（前端）：$($shownAt[0].Path)、$($keptAt[0].Path)" -ForegroundColor Green
+    if ($ExtraPatches -contains "subagent-model") {
+        # A subagent's detail names its model only where the app knows the name as a Claude model's; one it does not know
+        # (a mod's agent that runs another model) shows as named instead of not at all.
+        Edit-Scripts $scripts $Modified "subagent-model" (,@('.family!==void 0&&', ('(function ' + $id + '\((' + $id + ')\)\{if\(!\2\)return;var (' + $id + ')=(' + $id + ')\(\2\)\?\?\4\(' + $id + '\(\2\)\);if\(!\3\?\.internal\)return \3\?\3\.family!==void 0&&' + $id + '\.has\(\3\.family\)\?\3\.base:void 0:)(' + $id + '\.get\(\2\.trim\(\)\.toLowerCase\(\)\))\}'), '${1}(${5}??${2})}'))
+    }
+    if ($ExtraPatches -contains "plain-toast") {
+        # A mod's toast shows its text alone, not "<plugin>: <text>"; the text was already cleaned when its frame was read.
+        Edit-Scripts $scripts $Modified "plain-toast" (,@('engine-notice:', ('\(' + $id + '\((' + $id + ')\.plugin,(' + $id + '\(\1\.text\))\)(,\{timeout:Math\.max\(\1\.timeoutMs,)'), '(${2}${3}'))
+    }
+    if ($ExtraPatches -contains "band-keep") {
+        # The band above the prompt keeps the drawing it has until the engine sends a new one: it draws nothing while the
+        # session is marked ended (a Stop or take-back sends a close), on opening a session it shows the kept drawing only
+        # when the props asked with (focus, whether a turn runs, width) are those it was drawn for, and a redraw named
+        # just after the session is left drops the kept drawing. The kept drawings' key joins session, component and
+        # request id with NUL characters.
+        Edit-Scripts $scripts $Modified "band-keep" @(
+            @('isSeated:()=>', ('(?<head>isSeated:\(\)=>(?<c>' + $id + ')!=="Pane"[\s\S]{0,800}?var (?<z>' + $id + ')=' + $id + '\(' + $id + ',(?<g>' + $id + ')\),' + $id + '=)(?<y>' + $id + ')\?\k<g>:\k<z>,'), '${head}${y}||${c}==="AbovePrompt"?${g}:${z},'),
+            @('.kept.get(', ('(?<head>function ' + $id + '\((?<e>' + $id + '),(?<k>' + $id + '),(?<p>' + $id + '),' + $id + '=!1\)\{let ' + $id + '=\k<e>\.entries\.get\(\k<k>\),[^;]{0,80};if\(' + $id + '!==void 0\)return ' + $id + ';let (?<o>' + $id + ')=\k<e>\.kept\.get\(\k<k>\);return \k<o>!==void 0&&\k<p>!==void 0&&\k<o>\.propsKey!==\k<p>)\?void 0:'), '${head}&&!${k}.includes("\0AbovePrompt\0")?void 0:'),
+            @('.kept.delete(', ('(for\(let\{component:(' + $id + '),requestId:' + $id + '\}of ' + $id + '\)\{let (' + $id + ')=[^;]{0,60};[^;]{0,60},)(' + $id + '\.kept\.delete\(\3\)&&)'), '${1}${2}!=="AbovePrompt"&&${4}')
+        )
+    }
 }
 
 function Add-NicknamePatch {
     param(
-        [string]$AsarPath,
-        $Scan
+        $Scripts,
+        $Modified
     )
 
     # 3P 模式下界面称呼用户的名字来自身份钩子；在“个人资料”页加一栏昵称，存在本机 localStorage，填了就覆盖这个名字。
     $id = '[A-Za-z_$][\w$]*'
     $store = 'function claudeZhNickStore(){let k="claude-zh.nickname",l=new Set,g=()=>{try{return localStorage.getItem(k)??""}catch{return""}};return{get:g,getState:()=>Promise.resolve(g()),onStateChange:f=>(l.add(f),()=>{l.delete(f)}),set:v=>{v?localStorage.setItem(k,v):localStorage.removeItem(k);let x=g();l.forEach(f=>f(x))}}}'
-    $hooks = Find-FrontendEntry $AsarPath $Scan '?.interactiveAuthStore)}' ([regex]('function (' + $id + ')\(\)\{return (' + $id + ')\(' + $id + '\?\.interactiveAuthStore\)\}'))
-    $rows = Find-FrontendEntry $AsarPath $Scan '"persisted.greeting-name-hidden"' ([regex]('\((' + $id + ')\(' + $id + ',\{editor:' + $id + ',settled:' + $id + '\}\),(!1),!' + $id + '\(\)&&\1\((' + $id + '),\{\}\)'))
+    $hooks = Find-ScriptMatch $Scripts $Modified '?.interactiveAuthStore)}' ([regex]('function (' + $id + ')\(\)\{return (' + $id + ')\(' + $id + '\?\.interactiveAuthStore\)\}'))
+    $rows = Find-ScriptMatch $Scripts $Modified '"persisted.greeting-name-hidden"' ([regex]('\((' + $id + ')\(' + $id + ',\{editor:' + $id + ',settled:' + $id + '\}\),(!1),!' + $id + '\(\)&&\1\((' + $id + '),\{\}\)'))
     if ($hooks.Count -ne 1 -or $rows.Count -ne 1) {
         Write-Warning "nickname：锚点命中 $($hooks.Count)/$($rows.Count) 次，已跳过。"
         return
@@ -3299,14 +3209,14 @@ function Add-NicknamePatch {
     $state = $m.Groups[1].Value
     $replaced = $m.Value.Substring(0, $m.Groups[2].Index - $m.Index) + "$useStore(globalThis.__claudeZhNick??=claudeZhNickStore());" + $m.Groups[2].Value + "claudeZhNickApply($state.result):null}"
     $apply = 'function claudeZhNickApply(r){let n=globalThis.__claudeZhNick.get(),c=claudeZhNickApply.c;if(!r||!n)return r;if(c?.[0]===r&&c[1]===n)return c[2];let o={...r,principalDisplayName:n};claudeZhNickApply.c=[r,n,o];return o}'
-    $Scan.ModifiedTexts[$hooks[0].Path] = $text.Substring(0, $m.Index) + $replaced + $text.Substring($m.Index + $m.Length) + "`n$store`n$apply`n"
+    $Modified[$hooks[0].Path] = $text.Substring(0, $m.Index) + $replaced + $text.Substring($m.Index + $m.Length) + "`n$store`n$apply`n"
 
     $slot = $rows[0].Match.Groups[2]
     $label = '{label:zh?"昵称":"Nickname",description:zh?"侧边栏、账户菜单和问候语里对你的称呼，留空则用默认名称。":"What the sidebar, account menu and greeting call you. Leave empty for the default name."'
     $input = '"input",{type:"text","aria-labelledby":e.labelId,defaultValue:s.get(),maxLength:64,spellCheck:!1,autoComplete:"off",className:"h-9 w-56 rounded-lg border bg-transparent px-3 text-body text-primary focus:outline-none focus-visible:border-strong focus-visible:ring-1 focus-visible:ring-strong",onBlur:t=>s.set(t.currentTarget.value.trim()),onKeyDown:t=>{t.key==="Enter"&&t.currentTarget.blur()}}'
     $component = "function claudeZhNicknameRow(){let s=globalThis.__claudeZhNick??=claudeZhNickStore(),zh=/^zh/i.test(globalThis.document?.documentElement.lang??`"`");return $jsx($($row[0].Groups[1].Value),$label,control:e=>$jsx($input)})}"
     $text = $rows[0].Text
-    $Scan.ModifiedTexts[$rows[0].Path] = $text.Substring(0, $slot.Index) + "$jsx(claudeZhNicknameRow,{})" + $text.Substring($slot.Index + $slot.Length) + "`n$store`n$component`n"
+    $Modified[$rows[0].Path] = $text.Substring(0, $slot.Index) + "$jsx(claudeZhNicknameRow,{})" + $text.Substring($slot.Index + $slot.Length) + "`n$store`n$component`n"
     Write-Host "  已应用 nickname：$($hooks[0].Path)、$($rows[0].Path)" -ForegroundColor Green
 }
 
@@ -3327,7 +3237,8 @@ function Add-NicknamePatch {
 function Add-ResidentClawdPatch {
     param(
         [string]$AsarPath,
-        $Scan
+        $Scripts,
+        $Modified
     )
 
     $id = '[A-Za-z_$][\w$]*'
@@ -3369,7 +3280,7 @@ function Add-ResidentClawdPatch {
         return
     }
 
-    $wrapper = Find-FrontendEntry $AsarPath $Scan '"data-quiet-clawd":""' ([regex]('function (' + $id + ')\(\)\{var \$=' + $id + '\(1\);return ' + $id + '\(\$,0,0\)\|\|\(\$\[0\]=(' + $id + ')\("div",\{"data-quiet-clawd":"",className:"contents",children:\2\((' + $id + '),\{(className:"[^"]*")\}\)\}\)\)\}'))
+    $wrapper = Find-ScriptMatch $Scripts $Modified '"data-quiet-clawd":""' ([regex]('function (' + $id + ')\(\)\{var \$=' + $id + '\(1\);return ' + $id + '\(\$,0,0\)\|\|\(\$\[0\]=(' + $id + ')\("div",\{"data-quiet-clawd":"",className:"contents",children:\2\((' + $id + '),\{(className:"[^"]*")\}\)\}\)\)\}'))
     if ($wrapper.Count -ne 1) {
         Write-Warning "resident-clawd：Clawd 外包组件的锚点命中 $($wrapper.Count) 次，已跳过。"
         return
@@ -3624,40 +3535,8 @@ function claudeZhClawdStage(props, ok, asleep, away, grip, r) {
   ]});
 }
 '@
-    $Scan.ModifiedTexts[$wrapper[0].Path] = $text.Substring(0, $from) + $part + $text.Substring($card) + "`nvar claudeZhClawdSheets=$sheetText,claudeZhClawdMoves=$moveText;`n" + $runtime + "`n"
+    $Modified[$wrapper[0].Path] = $text.Substring(0, $from) + $part + $text.Substring($card) + "`nvar claudeZhClawdSheets=$sheetText,claudeZhClawdMoves=$moveText;`n" + $runtime + "`n"
     Write-Host "  已应用 resident-clawd：$($wrapper[0].Path)" -ForegroundColor Green
-}
-
-# footer-mode: a running Code session's permission-mode picker shows again in the row under the prompt box, between the
-# model and the context ring. Once Desktop tucks the mode away (its compact / menu is on), the row hands that picker to a
-# hidden seat in the box, so it is reached only through the + and / menus, the session title menu and /permissions, and
-# a chip beside the model names a non-default mode. The row now keeps the picker where it draws it, with the app's own
-# items and mode change, and leaves the chip out; the menus keep their entries.
-function Add-FooterModePatch {
-    param(
-        [string]$AsarPath,
-        $Scan
-    )
-
-    $id = '[A-Za-z_$][\w$]*'
-    $tucked = Find-FrontendEntry $AsarPath $Scan '.modeTucked===!0' ([regex]('[,;]((' + $id + ')=(' + $id + ')&&' + $id + '\?\.modeTucked===!0)[,;]'))
-    if ($tucked.Count -ne 1) {
-        Write-Warning "footer-mode：收起状态的锚点命中 $($tucked.Count) 次，已跳过。"
-        return
-    }
-    $m = $tucked[0].Match
-    $row = $m.Groups[3].Value
-    $text = $tucked[0].Text
-    $text = $text.Substring(0, $m.Groups[1].Index) + $m.Groups[2].Value + '=!1' + $text.Substring($m.Groups[1].Index + $m.Groups[1].Length)
-    $seat = [regex]::Matches($text, [regex]::Escape($row) + '&&(' + $id + ')\?' + $id + '\(' + $id + ',\{shownOverPane:!!' + $id + ',children:\1\}\):null')
-    if ($seat.Count -ne 1) {
-        Write-Warning "footer-mode：页脚模式选择器的锚点命中 $($seat.Count) 次，已跳过。"
-        return
-    }
-    $s = $seat[0]
-    $picker = $s.Groups[1].Value
-    $Scan.ModifiedTexts[$tucked[0].Path] = $text.Substring(0, $s.Index) + $row + '&&' + $picker + '?' + $picker + ':null' + $text.Substring($s.Index + $s.Length)
-    Write-Host "  已应用 footer-mode：$($tucked[0].Path)" -ForegroundColor Green
 }
 
 function Patch-DesktopShellLocale {
@@ -9270,10 +9149,7 @@ function Install-WindowsLanguagePack {
         # The MSIX app can relaunch during frontend patching. Stop it again before changing app.asar.
         $null = Stop-ClaudeProcesses -RequireStopped
         $usedAsarFrontend = $useDirectAsar -or ($patchTarget.Mode -eq "Asar")
-        $sshResumePatched = ($ExtraPatches -contains "ssh-resume") -and (Patch-SshResume $resourcesPath -Takeover:($ExtraPatches -contains "ssh-takeover"))
-        $quietPatched = ($ExtraPatches -contains "quiet-notices") -and (Patch-QuietPluginNotice $resourcesPath)
-        $namePatched = $DisplayName -and (Patch-DisplayName $resourcesPath $DisplayName)
-        $appAsarPatched = $sshResumePatched -or $quietPatched -or $namePatched
+        $appAsarPatched = ($ExtraPatches -or $DisplayName) -and (Patch-MainProcess $resourcesPath)
         Patch-DesktopShellLocale $resourcesPath $LanguageCode -RuntimeLocale $runtimeLocale -SkipIntegritySync:($usedAsarFrontend -or $appAsarPatched)
 
         if ($useDirectAsar) {
