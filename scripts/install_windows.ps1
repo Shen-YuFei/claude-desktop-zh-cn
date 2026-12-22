@@ -3186,13 +3186,16 @@ function Add-FrontendPatches {
     if ($ExtraPatches -contains "band-keep") {
         # The band above the prompt keeps the drawing it has until the engine sends a new one: it draws nothing while the
         # session is marked ended (a Stop or take-back sends a close), on opening a session it shows the kept drawing only
-        # when the props asked with (focus, whether a turn runs, width) are those it was drawn for, and a redraw named
-        # just after the session is left drops the kept drawing. The kept drawings' key joins session, component and
-        # request id with NUL characters.
+        # when the props asked with (focus, whether a turn runs, width) are those it was drawn for, a redraw named just
+        # after the session is left drops the kept drawing, an ask that no engine answers (a rewound conversation has none
+        # until its next message) takes the drawing down, and an engine's start or closing the last session drops the kept
+        # ones. The kept drawings' key joins session, component and request id with NUL characters.
         Edit-Scripts $scripts $Modified "band-keep" @(
             @('isSeated:()=>', ('(?<head>isSeated:\(\)=>(?<c>' + $id + ')!=="Pane"[\s\S]{0,800}?var (?<z>' + $id + ')=' + $id + '\(' + $id + ',(?<g>' + $id + ')\),' + $id + '=)(?<y>' + $id + ')\?\k<g>:\k<z>,'), '${head}${y}||${c}==="AbovePrompt"?${g}:${z},'),
             @('.kept.get(', ('(?<head>function ' + $id + '\((?<e>' + $id + '),(?<k>' + $id + '),(?<p>' + $id + '),' + $id + '=!1\)\{let ' + $id + '=\k<e>\.entries\.get\(\k<k>\),[^;]{0,80};if\(' + $id + '!==void 0\)return ' + $id + ';let (?<o>' + $id + ')=\k<e>\.kept\.get\(\k<k>\);return \k<o>!==void 0&&\k<p>!==void 0&&\k<o>\.propsKey!==\k<p>)\?void 0:'), '${head}&&!${k}.includes("\0AbovePrompt\0")?void 0:'),
-            @('.kept.delete(', ('(for\(let\{component:(' + $id + '),requestId:' + $id + '\}of ' + $id + '\)\{let (' + $id + ')=[^;]{0,60};[^;]{0,60},)(' + $id + '\.kept\.delete\(\3\)&&)'), '${1}${2}!=="AbovePrompt"&&${4}')
+            @('.kept.delete(', ('(for\(let\{component:(' + $id + '),requestId:' + $id + '\}of ' + $id + '\)\{let (' + $id + ')=[^;]{0,60};[^;]{0,60},)(' + $id + '\.kept\.delete\(\3\)&&)'), '${1}${2}!=="AbovePrompt"&&${4}'),
+            @('.waiting.has(', ('async function ' + $id + '\((?<e>' + $id + '),(?<k>' + $id + '),(?<n>' + $id + ')\)\{let ' + $id + '=' + $id + '\(\k<e>\)\?\.uiRender;[\s\S]{0,3000}?\.then\((?<a>' + $id + ')=>\k<a>&&\k<e>\.waiting\.has\(' + $id + '\)&&' + $id + '\(\k<e>,\k<n>\.result\)&&' + $id + '\((?<c>' + $id + '),\k<a>\)\?null:' + $id + '\(' + $id + '\(\k<a>,(?<h>' + $id + ')\),\k<h>\),\(\)=>null\)'), '${0}.then(answer=>answer??(${c}==="AbovePrompt"&&${e}.kept.get(${k})?.result||null))'),
+            @('.kept.get(', ('(?<head>function ' + $id + '\((?<m>' + $id + '),' + $id + ',(?<p>' + $id + ')\)\{for\(let (?<k>' + $id + ') of \k<m>\.keys\(\)\)\k<k>\.startsWith\(\k<p>\)&&)(?=\(\k<m>\.delete\(\k<k>\),)'), '${head}!${k}.includes("\0AbovePrompt\0")&&')
         )
     }
 }
