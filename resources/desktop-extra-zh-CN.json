@@ -2315,6 +2315,7 @@
   "McpBuiltinM365LabelEffect": "效果",
   "McpBuiltinM365LabelGuid": "标签 GUID",
   "McpBuiltinM365SensitivityLabels": "敏感度标签",
+  "McpBuiltinM365SiteLimits": "SharePoint 网站限制",
   "McpBuiltinScope": "访问",
   "McpBuiltinServerLabel": "服务器",
   "McpBuiltinServerWebSearchOpt": "网页搜索",
