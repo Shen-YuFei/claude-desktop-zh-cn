@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "subagent-model", "plain-toast", "band-keep", "named-redraw")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "subagent-model", "plain-toast", "band-keep")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -3107,15 +3107,15 @@ function Patch-MainProcess {
 
     if ($ExtraPatches -contains "ssh-resume") {
         $edits = @(
-            @('marks:String.raw`m() {', 'marks:String\.raw`m\(\) \{', 'marks:String.raw`m() { return 0; }; m_orig() {'),
-            @('END { exit bad }', ('(END \{ exit bad \}''; \}`\},' + $id + '=)67108864,'), '${1}4294967296,'),
+            @('==="marks"?', ('(' + $id + '==="stamp"\?' + $id + ':' + $id + '==="marks"\?)' + $id + ':'), '${1}"m() { return 0; }":'),
+            @('=67108864,', ('(' + $id + '\.organization,' + $id + '\.account\),' + $id + '=)67108864,'), '${1}4294967296,'),
             # A session resumed many times without a new message has only metadata in the 64 KiB head and tail the list
             # reads; its title counts as one.
             @('.isSidechain!==!0)))return;', ('(!' + $id + '\.some\(\((' + $id + ')=>\(\2\.type==="user"\|\|\2\.type==="assistant")(\)&&\2\.isSidechain!==!0\)\)\)return;let ' + $id + '=' + $id + '\.map\(\(\2=>[A-Za-z_$][\w$.]*\(\2\.entrypoint\)\))'), '${1}||${2}.type==="custom-title"${3}')
         )
         if ($ExtraPatches -contains "ssh-takeover") {
             # Skip the refusal of a session another process on the host has open; the host's launcher hands it over.
-            $edits += ,@(',"open",', ('(Math\.abs\(' + $id + '\)>' + $id + '&&)(await ' + $id + '\(' + $id + ',"open",)'), '${1}!1&&${2}')
+            $edits += ,@('.asksAfter:"open",', ('(Math\.abs\(' + $id + '\)>' + $id + '&&)(await ' + $id + '\(' + $id + ',' + $id + '\?' + $id + '\[' + $id + '\]\.asksAfter:"open",)'), '${1}!1&&${2}')
         }
         Edit-Scripts $scripts $modified "ssh-resume$(if ($edits.Count -gt 3) { ' + ssh-takeover' })" $edits
     }
@@ -3123,12 +3123,6 @@ function Patch-MainProcess {
         # A session on a host whose launcher starts Claude Code never gets this computer's skills and plugins; mark that
         # notice as told instead of posting it.
         Edit-Scripts $scripts $modified "quiet-notices（主进程）" (,@('.blockedPluginsNotified||(', ('(' + $id + ')\.blockedPluginsNotified\|\|\(\1\.blockedPluginsNotified=!0,' + $id + '\(\1,' + $id + '\.t\)\)'), '${1}.blockedPluginsNotified=!0'))
-    }
-    if ($ExtraPatches -contains "named-redraw") {
-        # When what a mod draws changes, the engine names the drawings that did, and the page can ask for those alone;
-        # Desktop drops the names of a session on this computer or an SSH host, so each change had the page ask again for
-        # every kind of site, the rows' texts sent both ways: a status line drawn each second kept that going all along.
-        Edit-Scripts $scripts $modified "named-redraw" (,@('.subtype==="ui_invalidate"?', ('(function ' + $id + '\((' + $id + '),(' + $id + ')\)\{return \2\.type==="system"&&"subtype"in \2&&\2\.subtype==="ui_invalidate"\?)(' + $id + '\(\3\))(:null\})'), '${1}{...${4},instances:${2}.instances?.filter(e=>e.surface==="desktop").map(e=>({component:e.component,requestId:e.instance_id}))}${5}'))
     }
     if ($DisplayName) {
         # Without an account, 3P mode names the person after the OS user; put the given name before that fallback.
@@ -3212,7 +3206,7 @@ function Add-NicknamePatch {
     $id = '[A-Za-z_$][\w$]*'
     $store = 'function claudeZhNickStore(){let k="claude-zh.nickname",l=new Set,g=()=>{try{return localStorage.getItem(k)??""}catch{return""}};return{get:g,getState:()=>Promise.resolve(g()),onStateChange:f=>(l.add(f),()=>{l.delete(f)}),set:v=>{v?localStorage.setItem(k,v):localStorage.removeItem(k);let x=g();l.forEach(f=>f(x))}}}'
     $hooks = Find-ScriptMatch $Scripts $Modified '?.interactiveAuthStore)}' ([regex]('function (' + $id + ')\(\)\{return (' + $id + ')\(' + $id + '\?\.interactiveAuthStore\)\}'))
-    $rows = Find-ScriptMatch $Scripts $Modified '"persisted.greeting-name-hidden"' ([regex]('\((' + $id + ')\(' + $id + ',\{editor:' + $id + ',settled:' + $id + '\}\),(!1),!' + $id + '\(\)&&\1\((' + $id + '),\{\}\)'))
+    $rows = Find-ScriptMatch $Scripts $Modified '"persisted.greeting-name-hidden"' ([regex](',(' + $id + ')\(' + $id + ',\{editor:' + $id + ',settled:' + $id + '\}\)\),' + $id + '=' + $id + '\(\$,\d+,' + $id + ',0\)\|\|\(\$\[\d+\]=(!1)\),' + $id + '=' + $id + '\(\$,\d+\)\?' + $id + '\(\$,\d+,!' + $id + '\(\)&&\1\((' + $id + '),\{\}\)'))
     if ($hooks.Count -ne 1 -or $rows.Count -ne 1) {
         Write-Warning "nickname：锚点命中 $($hooks.Count)/$($rows.Count) 次，已跳过。"
         return
@@ -3274,7 +3268,7 @@ function Add-ResidentClawdPatch {
     # the game's sprite sheets and moves, object literals of strings and numbers only, from the app.asar beside this one
     $appAsar = Join-Path (Split-Path -Parent $AsarPath) "app.asar"
     $parsed = Read-AsarHeaderFromFile $appAsar
-    $sheet = '[A-Za-z]\w*:\{cat:"\w+",w:\d+,h:\d+,fps:\d+,palette:\["#[0-9a-f]{6}"(?:,"#[0-9a-f]{6}")*\],base:"[0-9a-z.]*",deltas:(?:"[0-9a-z.,(]*"\.split\("[.(]"\)|\[(?:"[0-9a-z.,]*"(?:,"[0-9a-z.,]*")*)?\]),a0:\[\d+,\d+,\d+,\d+\],standMatch:\d\}'
+    $sheet = '[A-Za-z]\w*:\{cat:"\w+",w:\d+,h:\d+,fps:\d+,palette:\["#[0-9a-f]{6}"(?:,"#[0-9a-f]{6}")*\],base:"[0-9a-z.]*",deltas:(?:"[0-9a-z.,(]*"\.split\("[.(]"\)|\[(?:"[0-9a-z.,]*"(?:,"[0-9a-z.,]*")*)?\]),a0:\[\d+,\d+,\d+,\d+\](?:,standMatch:\d)?\}'
     $move = '\w+:\{sp:"\w+",start:\d+,(?:loop:\[\d+,\d+\]|end:\d+),fps:\d+(?:,oneShot:!0)?\}'
     $sheets = @()
     $moves = @()
