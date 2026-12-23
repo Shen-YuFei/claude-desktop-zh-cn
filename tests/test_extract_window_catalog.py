@@ -34,6 +34,22 @@ class WindowCatalogTests(unittest.TestCase):
                 {"label": 'Open "settings"', "rules": '["$defaults", "User\'s rule"]'},
             )
 
+    def test_collects_positional_messages(self):
+        """Positional calls used since 19.56994; a 10-letter text must not hide its own message."""
+        with tempfile.TemporaryDirectory() as directory:
+            frontend = Path(directory) / "ion-dist"
+            frontend.mkdir()
+            (frontend / "entry.js").write_text(
+                'a(n,"Selection","fb5Y4hUX1R");'
+                'b=cy("title","Everything","AAAAAAAAA1","body","It\\u2019s on","BBBBBBBBB2");',
+                encoding="utf-8",
+            )
+            messages = collect_messages(Source(Path(directory)), "entry.js")
+            self.assertLessEqual(
+                {"fb5Y4hUX1R": "Selection", "AAAAAAAAA1": "Everything", "BBBBBBBBB2": "It’s on"}.items(),
+                messages.items(),
+            )
+
     def test_merge_keeps_legacy_keys_and_syncs_frontend_values(self):
         """旧版本独有窗口键要保留，当前词表有新译文时以词表为准。"""
         merged = merge_catalog(

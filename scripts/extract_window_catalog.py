@@ -20,6 +20,7 @@ import argparse
 import json
 import re
 import sys
+from itertools import chain
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -30,6 +31,12 @@ LANGS = ("CN", "TW", "HK")
 STATIC_IMPORT_RE = re.compile(r'from"\./([^"]+)"')
 MESSAGE_RE = re.compile(
     r'''defaultMessage:(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'),id:"([^"]+)"'''
+)
+# Since 19.56994 most messages are positional: fn(intl,"text","id") or cy("key","text","id",...).
+# The id is only looked ahead, not consumed, so a 10-letter text that looks like an id still
+# matches as the text of its own message.
+POSITIONAL_MESSAGE_RE = re.compile(
+    r'''(?<=[,(])(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')(?=,"([A-Za-z0-9+/]{10})"[,)])'''
 )
 SINGLE_QUOTED_ESCAPE_RE = re.compile(r'\\.|"')
 ROUTE_IMPORT_RE = re.compile(
@@ -97,7 +104,7 @@ def collect_messages(source: Source, entry: str) -> dict[str, str]:
         text = source.read(name)
         if text is None:
             continue
-        for match in MESSAGE_RE.finditer(text):
+        for match in chain(MESSAGE_RE.finditer(text), POSITIONAL_MESSAGE_RE.finditer(text)):
             double_quoted, single_quoted, key = match.groups()
             if single_quoted is not None:
                 # Normalize single-quoted JS strings so JSON can decode them.
@@ -165,7 +172,10 @@ def main() -> int:
     catalogs = {}
     for lang in LANGS:
         catalogs[lang] = (
-            patcher.load_json(patcher.RESOURCES / f"frontend-zh-{lang}.json"),
+            {
+                **patcher.load_json(patcher.RESOURCES / f"frontend-js-zh-{lang}.json"),
+                **patcher.load_json(patcher.RESOURCES / f"frontend-zh-{lang}.json"),
+            },
             patcher.load_json(patcher.RESOURCES / f"desktop-zh-{lang}.json"),
         )
 

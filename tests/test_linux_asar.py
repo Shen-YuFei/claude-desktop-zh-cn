@@ -484,9 +484,13 @@ class DesktopExtraCatalogTests(unittest.TestCase):
             extra = json.loads(
                 (patcher.RESOURCES / f"desktop-extra-zh-{lang}.json").read_text(encoding="utf-8")
             )
-            frontend = json.loads(
-                (patcher.RESOURCES / f"frontend-zh-{lang}.json").read_text(encoding="utf-8")
-            )
+            frontend = {
+                key: value
+                for name in ("frontend-js", "frontend")
+                for key, value in json.loads(
+                    (patcher.RESOURCES / f"{name}-zh-{lang}.json").read_text(encoding="utf-8")
+                ).items()
+            }
             desktop = json.loads(
                 (patcher.RESOURCES / f"desktop-zh-{lang}.json").read_text(encoding="utf-8")
             )
