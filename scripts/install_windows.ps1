@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "subagent-model", "plain-toast", "band-keep")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "subagent-model", "plain-toast", "band-keep", "task-split")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -3174,6 +3174,11 @@ function Add-FrontendPatches {
         # A subagent's detail names its model only where the app knows the name as a Claude model's; one it does not know
         # (a mod's agent that runs another model) shows as named instead of not at all.
         Edit-Scripts $scripts $Modified "subagent-model" (,@('.family!==void 0&&', ('(function ' + $id + '\((' + $id + ')\)\{if\(!\2\)return;var (' + $id + ')=(' + $id + ')\(\2\)\?\?\4\(' + $id + '\(\2\)\);if\(!\3\?\.internal\)return \3\?\3\.family!==void 0&&' + $id + '\.has\(\3\.family\)\?\3\.base:void 0:)(' + $id + '\.get\(\2\.trim\(\)\.toLowerCase\(\)\))\}'), '${1}(${5}??${2})}'))
+    }
+    if ($ExtraPatches -contains "task-split") {
+        # While a turn runs, the activity line counts subagents apart from the other tasks, as it already does once the
+        # turn has ended, instead of folding both into one "N tasks running".
+        Edit-Scripts $scripts $Modified "task-split" (,@('"task",', ('(?<c>' + $id + ')\?(?<f>' + $id + ')\((?<z>' + $id + '),(?<x>' + $id + ')\):' + $id + '\(\k<z>,"task",' + $id + '\)'), '${f}(${z},${x})'))
     }
     if ($ExtraPatches -contains "plain-toast") {
         # A mod's toast shows its text alone, not "<plugin>: <text>"; the text was already cleaned when its frame was read.
