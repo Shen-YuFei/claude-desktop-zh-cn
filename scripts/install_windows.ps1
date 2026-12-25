@@ -3212,10 +3212,12 @@ function Add-NicknamePatch {
     )
 
     # 3P 模式下界面称呼用户的名字来自身份钩子；在“个人资料”页加一栏昵称，存在本机 localStorage，填了就覆盖这个名字。
+    # From 20.3155 the profile rows hold an account-only "What should Claude call you?" row between the placeholder and the
+    # greeting row; 3P has no account, so that row stays hidden and the nickname row still takes the placeholder.
     $id = '[A-Za-z_$][\w$]*'
     $store = 'function claudeZhNickStore(){let k="claude-zh.nickname",l=new Set,g=()=>{try{return localStorage.getItem(k)??""}catch{return""}};return{get:g,getState:()=>Promise.resolve(g()),onStateChange:f=>(l.add(f),()=>{l.delete(f)}),set:v=>{v?localStorage.setItem(k,v):localStorage.removeItem(k);let x=g();l.forEach(f=>f(x))}}}'
     $hooks = Find-ScriptMatch $Scripts $Modified '?.interactiveAuthStore)}' ([regex]('function (' + $id + ')\(\)\{return (' + $id + ')\(' + $id + '\?\.interactiveAuthStore\)\}'))
-    $rows = Find-ScriptMatch $Scripts $Modified '"persisted.greeting-name-hidden"' ([regex](',(' + $id + ')\(' + $id + ',\{editor:' + $id + ',settled:' + $id + '\}\)\),' + $id + '=' + $id + '\(\$,\d+,' + $id + ',0\)\|\|\(\$\[\d+\]=(!1)\),' + $id + '=' + $id + '\(\$,\d+\)\?' + $id + '\(\$,\d+,!' + $id + '\(\)&&\1\((' + $id + '),\{\}\)'))
+    $rows = Find-ScriptMatch $Scripts $Modified '"persisted.greeting-name-hidden"' ([regex](',(' + $id + ')\(' + $id + ',\{editor:' + $id + ',settled:' + $id + '\}\)\),' + $id + '=' + $id + '\(\$,\d+,(?:' + $id + ',)?0\)\|\|\(\$\[\d+\]=(!1)\),(?:[\s\S]{0,800}?,)?' + $id + '=' + $id + '\(\$,\d+\)\?' + $id + '\(\$,\d+,!' + $id + '\(\)&&\1\((' + $id + '),\{\}\)'))
     if ($hooks.Count -ne 1 -or $rows.Count -ne 1) {
         Write-Warning "nickname：锚点命中 $($hooks.Count)/$($rows.Count) 次，已跳过。"
         return
@@ -3331,7 +3333,8 @@ function Add-ResidentClawdPatch {
     $body = if ($mount) { $text.Substring($mount.Index, $m.Index - $mount.Index) } else { '' }
     $layout = & $pick $body ('[,;]' + [regex]::Escape($m.Groups[2].Value) + '=(' + $id + ')&&\(' + $id + '\|\|(' + $id + ')==="spawning"\)')
     $approval = & $pick $body ('pendingApproval:(' + $id + ')(?=[,}])')
-    $reconnecting = & $pick $body ('reconnecting:(' + $id + '),settledDials')
+    # 20.3155 moved the reconnect state into a helper that hands it to the composer as reconnectingHost
+    $reconnecting = & $pick $body ('reconnecting(?:Host)?:(' + $id + '),(?:settled|reconnect)Dials')
     $dropped = & $pick $text ('function (' + $id + ')\(e\)\{return e\?\.connection==="reconnecting"&&')
     $redialing = if ($dropped) { & $pick $body ('(?<=[,;])(' + $id + ')=' + $id + '\(' + $id + ',' + [regex]::Escape($dropped.Groups[1].Value) + '\)') }
     $stopping = & $pick $body ('&&\((' + $id + '\|\|' + $id + '\|\|' + $id + ')\)\?' + $id + '\(' + $id + ',"Stopping\\u2026"')
