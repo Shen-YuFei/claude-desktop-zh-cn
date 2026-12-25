@@ -3177,8 +3177,12 @@ function Add-FrontendPatches {
     }
     if ($ExtraPatches -contains "task-split") {
         # While a turn runs, the activity line counts subagents apart from the other tasks, as it already does once the
-        # turn has ended, instead of folding both into one "N tasks running".
-        Edit-Scripts $scripts $Modified "task-split" (,@('"task",', ('(?<c>' + $id + ')\?(?<f>' + $id + ')\((?<z>' + $id + '),(?<x>' + $id + ')\):' + $id + '\(\k<z>,"task",' + $id + '\)'), '${f}(${z},${x})'))
+        # turn has ended, instead of folding both into one "N tasks running"; the two counts are joined with " · ", as the
+        # line joins its other parts, not with the locale's list separator.
+        Edit-Scripts $scripts $Modified "task-split" @(
+            @('"task",', ('(?<c>' + $id + ')\?(?<f>' + $id + ')\((?<z>' + $id + '),(?<x>' + $id + ')\):' + $id + '\(\k<z>,"task",' + $id + '\)'), '${f}(${z},${x})'),
+            @('othersKind:', ('(?<head>function ' + $id + '\((?<e>' + $id + '),\{subagents:' + $id + ',others:' + $id + ',othersKind:' + $id + '\}\)\{var (?<i>' + $id + ')=\[\];return [^;]*?,)\k<e>\.formatList\(\k<i>,\{type:"unit",style:"short"\}\)'), '${head}${i}.join(" \u00B7 ")')
+        )
     }
     if ($ExtraPatches -contains "plain-toast") {
         # A mod's toast shows its text alone, not "<plugin>: <text>"; the text was already cleaned when its frame was read.
