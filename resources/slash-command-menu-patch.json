@@ -11,6 +11,11 @@
       "pattern": "\\{\\s*shownLabel:\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\s*=\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\.label\\b[^;]*?=\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\(\\s*\"span\"\\s*,\\s*\\{[^;]*?children:\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\(\\s*\\1\\s*,\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\s*\\)",
       "jsx_group": 3,
       "item_group": 2
+    },
+    {
+      "pattern": "\\{\\s*shownLabel:\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\s*=\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\.label\\b[^;]*?=\\s*([A-Za-z_$][A-Za-z0-9_$]*)\\(\\s*\"span\"\\s*,\\s*\\{[^;]*?children:\\s*\\3\\(\\s*[A-Za-z_$][A-Za-z0-9_$]*\\s*,\\s*\\{\\s*label:\\s*\\1\\s*,\\s*query:\\s*[A-Za-z_$][A-Za-z0-9_$]*\\s*\\}\\s*\\)",
+      "jsx_group": 3,
+      "item_group": 2
     }
   ],
   "replacement": "children:[__ORIGINAL__,__ITEM__.type===\"skill\"&&__ITEM__.anthropicDefined===!0&&__claudeZhSlashGloss(__ITEM__.label)?__JSX__(\"span\",{className:\"ms-2 text-muted-as-secondary\",children:__claudeZhSlashGloss(__ITEM__.label)}):null]",

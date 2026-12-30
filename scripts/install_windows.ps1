@@ -3110,8 +3110,8 @@ function Patch-MainProcess {
             @('==="marks"?', ('(' + $id + '==="stamp"\?' + $id + ':' + $id + '==="marks"\?)' + $id + ':'), '${1}"m() { return 0; }":'),
             @('=67108864,', ('(' + $id + '\.organization,' + $id + '\.account\),' + $id + '=)67108864,'), '${1}4294967296,'),
             # A session resumed many times without a new message has only metadata in the 64 KiB head and tail the list
-            # reads; its title counts as one.
-            @('.isSidechain!==!0)))return;', ('(!' + $id + '\.some\(\((' + $id + ')=>\(\2\.type==="user"\|\|\2\.type==="assistant")(\)&&\2\.isSidechain!==!0\)\)\)return;let ' + $id + '=' + $id + '\.map\(\(\2=>[A-Za-z_$][\w$.]*\(\2\.entrypoint\)\))'), '${1}||${2}.type==="custom-title"${3}')
+            # reads; its title counts as one. From 20.10192 the minifier no longer wraps the arrow functions in parentheses.
+            @('.isSidechain!==!0))', ('(!' + $id + '\.some\(\(?(' + $id + ')=>\(\2\.type==="user"\|\|\2\.type==="assistant")(\)&&\2\.isSidechain!==!0\)\)?\)return;let ' + $id + '=' + $id + '\.map\(\(?\2=>[A-Za-z_$][\w$.]*\(\2\.entrypoint\)\))'), '${1}||${2}.type==="custom-title"${3}')
         )
         if ($ExtraPatches -contains "ssh-takeover") {
             # Skip the refusal of a session another process on the host has open; the host's launcher hands it over.
@@ -3243,7 +3243,17 @@ function Add-NicknamePatch {
     $input = '"input",{type:"text","aria-labelledby":e.labelId,defaultValue:s.get(),maxLength:64,spellCheck:!1,autoComplete:"off",className:"h-9 w-56 rounded-lg border bg-transparent px-3 text-body text-primary focus:outline-none focus-visible:border-strong focus-visible:ring-1 focus-visible:ring-strong",onBlur:t=>s.set(t.currentTarget.value.trim()),onKeyDown:t=>{t.key==="Enter"&&t.currentTarget.blur()}}'
     $component = "function claudeZhNicknameRow(){let s=globalThis.__claudeZhNick??=claudeZhNickStore(),zh=/^zh/i.test(globalThis.document?.documentElement.lang??`"`");return $jsx($($row[0].Groups[1].Value),$label,control:e=>$jsx($input)})}"
     $text = $rows[0].Text
-    $Modified[$rows[0].Path] = $text.Substring(0, $slot.Index) + "$jsx(claudeZhNicknameRow,{})" + $text.Substring($slot.Index + $slot.Length) + "`n$store`n$component`n"
+    $text = $text.Substring(0, $slot.Index) + "$jsx(claudeZhNicknameRow,{})" + $text.Substring($slot.Index + $slot.Length) + "`n$store`n$component`n"
+    # From 20.10192 3P shows that account row too, though 3P has no account to save its display_name to; the nickname
+    # row takes its place, so it is left out (found by its message id, as the localization rewrites its English).
+    $official = [regex]::Matches($text, '(?<=\$\[\d+\]=)' + $id + '(?=&&' + $id + '\(' + $id + ',\{controlGivesWay:!0,label:' + $id + '\(' + $id + ',"[^"]*","XN3dMpQHE9"\))')
+    if ($official.Count -eq 1) {
+        $text = $text.Substring(0, $official[0].Index) + '!1' + $text.Substring($official[0].Index + $official[0].Length)
+    }
+    else {
+        Write-Warning "nickname：官方“Claude 应该如何称呼你？”一栏命中 $($official.Count) 次，未隐藏。"
+    }
+    $Modified[$rows[0].Path] = $text
     Write-Host "  已应用 nickname：$($hooks[0].Path)、$($rows[0].Path)" -ForegroundColor Green
 }
 
@@ -3337,6 +3347,8 @@ function Add-ResidentClawdPatch {
     $reconnecting = & $pick $body ('reconnecting(?:Host)?:(' + $id + '),(?:settled|reconnect)Dials')
     $dropped = & $pick $text ('function (' + $id + ')\(e\)\{return e\?\.connection==="reconnecting"&&')
     $redialing = if ($dropped) { & $pick $body ('(?<=[,;])(' + $id + ')=' + $id + '\(' + $id + ',' + [regex]::Escape($dropped.Groups[1].Value) + '\)') }
+    # 20.10192 moved that check into a helper too, which hands it to the composer as rowSaysReconnecting
+    if (-not $redialing) { $redialing = & $pick $body ('\{rowSaysReconnecting:(' + $id + ')[,}]') }
     $stopping = & $pick $body ('&&\((' + $id + '\|\|' + $id + '\|\|' + $id + ')\)\?' + $id + '\(' + $id + ',"Stopping\\u2026"')
     $working = & $pick $text ('EnginePromptHint,\{[^{}]*isWorking:(' + $id + ')\}')
     $failed = & $pick $body ('displayError:(' + $id + '),')
