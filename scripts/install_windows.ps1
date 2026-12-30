@@ -3306,7 +3306,7 @@ function Add-ResidentClawdPatch {
     }
     $sheetText, $moveText = $sheets[0].Groups[1].Value, $moves[0].Groups[1].Value
     # every move the runtime below plays, and the sheet of its dizzy frames
-    $played = 'laptop', 'laptopOut', 'desktop', 'desktopOut', 'thinking', 'lookAround', 'startHop', 'point', 'wave', 'lightbulb', 'turning', 'crabRun', 'run', 'facepalm', 'disappointed', 'excitedPick', 'danceOnce', 'breakOnce', 'confettiCine', 'sparkCine', 'danceCine', 'breakCine', 'sway', 'meditate', 'hula', 'walk'
+    $played = 'laptop', 'laptopOut', 'desktop', 'desktopOut', 'thinking', 'lookAround', 'startHop', 'point', 'wave', 'lightbulb', 'turning', 'crabRun', 'run', 'facepalm', 'disappointed', 'excitedPick', 'danceOnce', 'breakOnce', 'confettiCine', 'sparkCine', 'danceCine', 'breakCine', 'sway', 'meditate', 'hula', 'walk', 'stretch', 'cocoa', 'cocoaOut', 'shades', 'holdUp', 'shiver', 'hot', 'santaOnce'
     $missing = @($played | Where-Object {
         $sp = [regex]::Matches($moveText, '[{,]' + $_ + ':\{sp:"(\w+)"')
         $sp.Count -ne 1 -or -not [regex]::IsMatch($sheetText, '[{,]' + $sp[0].Groups[1].Value + ':\{cat:')
@@ -3449,8 +3449,9 @@ var claudeZhClawdPlan = {
   spawn: ["crabRun"], reconnect: ["run"], stop: ["turning"], approve: ["point"], ask: ["wave"], plan: ["lightbulb"], error: ["dizzy"],
   work: ["laptop", "thinking", "lightbulb", "desktop", "lookAround", "meditate", "thinking", "sway", "lookAround"]
 };
-// the game's own idle flourishes, now and then while nothing goes on
-var claudeZhClawdIdle = ["sway", "meditate", "hula", "walk"];
+// the game's own idle flourishes, every 20 to 40 s while nothing goes on: none of the moves a state shows, so an idle
+// Clawd is never read as one asking or pointing
+var claudeZhClawdIdle = ["sway", "meditate", "hula", "walk", "stretch", "cocoa", "shades", "lookAround", "holdUp", "danceOnce", "shiver", "hot", "santaOnce"];
 
 // a finished turn, the longer the bigger, up to the game's finale
 function claudeZhClawdFinale(t) {
@@ -3528,9 +3529,11 @@ class claudeZhClawdSeq {
       this.idle = null;
       if (this.play) return;
       if (this.want || !this.ok || this.asleep || !document.hasFocus()) return this.rest();
-      this.start(claudeZhClawdIdle[Math.random() * claudeZhClawdIdle.length | 0], "idle");
+      // never the same one twice running
+      var list = claudeZhClawdIdle.filter(name => name !== this.last);
+      this.start(this.last = list[Math.random() * list.length | 0], "idle");
       this.tick();
-    }, 25e3 + Math.random() * 25e3);
+    }, 2e4 + Math.random() * 2e4);
   }
   // asked when a loop comes round: go on while the state holds, its turn in the work round lasts, or two seconds have not passed
   loop() {
