@@ -1217,5 +1217,7 @@
   "hBjOZpK2/A": "你的 MCP 服务器 {name} 已关闭，因为由你的组织运行的 Code 会话可能更改了它使用的文件夹。",
   "jiNGTkwKN8": "无法打开 {host}",
   "orcC+0Vbww": "你的杀毒软件阻止了 {filename}。如果你信任它，请在杀毒软件中允许，然后重新下载。",
-  "pjnfqPcSWB": "Claude 将更改它的一项安全设置。"
+  "pjnfqPcSWB": "Claude 将更改它的一项安全设置。",
+  "ZsohOqOTmK": "始终拒绝",
+  "pL1+CmvJlk": "如果你未预料到此请求，请选择“{cancel}”。"
 }

@@ -1217,5 +1217,7 @@
   "hBjOZpK2/A": "你的 MCP 伺服器 {name} 已關閉，因為由你的組織執行的 Code 會話可能更改了它使用的資料夾。",
   "jiNGTkwKN8": "無法開啟 {host}",
   "orcC+0Vbww": "你的防毒軟體阻止了 {filename}。如果你信任它，請在防毒軟體中允許，然後重新下載。",
-  "pjnfqPcSWB": "Claude 將更改它的一項安全設定。"
+  "pjnfqPcSWB": "Claude 將更改它的一項安全設定。",
+  "ZsohOqOTmK": "始終拒絕",
+  "pL1+CmvJlk": "如果你未預料到此請求，請選擇“{cancel}”。"
 }

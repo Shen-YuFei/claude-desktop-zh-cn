@@ -81,6 +81,8 @@ STATIC_RULES = {
 # 预掩码：OpenCC 会把下列简体词合并/改写成另一个词（文档→文件、视图→檢視、
 # 演示文稿→簡報），转换后无法再区分，须在转换前摘出、转换后按语料写法放回
 PRE_MASKS = {"zh-TW": {"文档": "文檔", "视图": "視圖", "演示文稿": "演示文稿"}, "zh-HK": {}}
+# 上游在繁体里保留英文的界面名（侧边栏的 Chat 标签），填空时不按 zh-CN 补译
+KEEP_ENGLISH = {"WTrOy36sdu"}
 
 HAN = re.compile(r"[\u4e00-\u9fff]")
 TAG = re.compile(r"</?[A-Za-z][A-Za-z0-9_]*\s*/?>")
@@ -451,6 +453,8 @@ def fill_dict(cn: dict, tr: dict, conv, label: str, keep_tr_order: bool):
     out = dict(tr)  # 保留现有键序
     written = []
     for k, v_cn in cn.items():
+        if k in KEEP_ENGLISH and k in out:
+            continue
         if k in out:
             nv = merge_value(out[k], v_cn, conv)
             if nv != out[k]:
