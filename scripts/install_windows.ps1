@@ -1357,6 +1357,13 @@ function Enable-WriteAccess {
             $failed += $path
         }
     }
+    # A file a just-stopped Claude process still maps stays shut for a moment after the process is gone (Claude.exe,
+    # its ownership already taken, refused once and opened two minutes later), so try again for a few seconds before
+    # giving up with Claude already closed.
+    for ($i = 0; $failed.Count -gt 0 -and $i -lt 10; $i++) {
+        Start-Sleep -Seconds 1
+        $failed = @($failed | Where-Object { -not (Test-WriteAccess $_) })
+    }
 
     if ($failed.Count -eq 0) {
         return $true
