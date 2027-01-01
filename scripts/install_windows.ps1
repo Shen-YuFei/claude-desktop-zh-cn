@@ -3226,6 +3226,9 @@ function Add-AgentResumePatch {
     # reopened, a session re-adopted), the task stayed as its last notice left it, so the activity line above the prompt
     # counted one subagent fewer than the sidebar, which reads the engine's own task list. The task is reset as that
     # task_started would reset it, and marked as seen since the last CLI start, so a restart that ends it still settles it.
+    # The closure the previous run left is dropped first: the reset keeps a closedBy of "event", and when the tasks are
+    # folded again from a checkpoint over the transcript, where no live events are, the new run's own completion notice
+    # was taken for a repeat of the old run's event and skipped, leaving a finished subagent counted as running.
     $id = '[A-Za-z_$][\w$]*'
     $reset = Find-ScriptMatch $Scripts $Modified '.closedBy.get(' ([regex]('function (' + $id + ')\((' + $id + '),(' + $id + '),' + $id + '\)\{\2\.closedBy\.get\(\3\.taskId\)!=="event"&&'))
     $seen = Find-ScriptMatch $Scripts $Modified '.lastSeenEpoch.set(' ([regex]('function (' + $id + ')\((' + $id + '),(' + $id + ')\)\{\2\.lastSeenEpoch\.set\(\3,\2\.initEpoch\)'))
@@ -3236,7 +3239,7 @@ function Add-AgentResumePatch {
     $startRun = $reset[0].Match.Groups[1].Value
     $markSeen = $seen[0].Match.Groups[1].Value
     $pattern = '(?<head>if\((?<t>' + $id + ')\.type==="assistant"\)\{let ' + $id + '=(?<at>' + $id + ')\(\k<t>\);[\s\S]{0,1500}?,(?<s>' + $id + ')=' + $id + '\(' + $id + '\)&&' + $id + '\?' + $id + ':void 0,(?<c>' + $id + ')=\k<s>&&' + $id + '\(\k<t>\),(?<l>' + $id + ')=\k<c>&&(?<e>' + $id + ')\.byId\.get\(\k<c>\.agentId\);\k<l>&&\(\k<l>\.runEnd=\k<c>\.runEnd,)(?<i>' + $id + ')=!0\)'
-    $replacement = '${head}!${s}.inlineHandback&&${s}.resumedAgentId===${c}.agentId&&${l}.status!=="running"&&(' + $startRun + '(${e},${l},${at}(${t})),' + $markSeen + '(${e},${c}.agentId)),${i}=!0)'
+    $replacement = '${head}!${s}.inlineHandback&&${s}.resumedAgentId===${c}.agentId&&${l}.status!=="running"&&(${e}.closedBy.delete(${c}.agentId),' + $startRun + '(${e},${l},${at}(${t})),' + $markSeen + '(${e},${c}.agentId)),${i}=!0)'
     Edit-Scripts $Scripts $Modified "agent-resume" (,@('.runEnd=', $pattern, $replacement))
 }
 
