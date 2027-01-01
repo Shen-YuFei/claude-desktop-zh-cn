@@ -1219,5 +1219,10 @@
   "orcC+0Vbww": "你的杀毒软件阻止了 {filename}。如果你信任它，请在杀毒软件中允许，然后重新下载。",
   "pjnfqPcSWB": "Claude 将更改它的一项安全设置。",
   "ZsohOqOTmK": "始终拒绝",
-  "pL1+CmvJlk": "如果你未预料到此请求，请选择“{cancel}”。"
+  "pL1+CmvJlk": "如果你未预料到此请求，请选择“{cancel}”。",
+  "Bd9fUXrWP2": "Claude 即将对 {sites} 执行操作。此操作已交由你决定。",
+  "J/EOCYq9mR": "你的组织已关闭自动模式，因此 Claude 会先询问。",
+  "XmhfL8f3Gb": "此网站风险较高，因此 Claude 每次都会询问。",
+  "bX72aybpCe": "你的快速输入消息未发送，因为你需要重新登录。请登录后打开快速输入并重试。",
+  "oTmpU4CtdC": "将在新会话中继续。如果没有继续，请在项目对话中询问。"
 }
