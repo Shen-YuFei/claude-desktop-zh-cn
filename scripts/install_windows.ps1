@@ -3185,10 +3185,12 @@ function Add-FrontendPatches {
     if ($ExtraPatches -contains "task-split") {
         # While a turn runs, the activity line counts subagents apart from the other tasks, as it already does once the
         # turn has ended, instead of folding both into one "N tasks running"; the two counts are joined with " · ", as the
-        # line joins its other parts, not with the locale's list separator.
+        # line joins its other parts, not with the locale's list separator. A subagent that has finished while commands it
+        # started still run counts no longer as a subagent working, as in the sidebar; those commands count as the others.
         Edit-Scripts $scripts $Modified "task-split" @(
             @('"task",', ('(?<c>' + $id + ')\?(?<f>' + $id + ')\((?<z>' + $id + '),(?<x>' + $id + ')\):' + $id + '\(\k<z>,"task",' + $id + '\)'), '${f}(${z},${x})'),
-            @('othersKind:', ('(?<head>function ' + $id + '\((?<e>' + $id + '),\{subagents:' + $id + ',others:' + $id + ',othersKind:' + $id + '\}\)\{var (?<i>' + $id + ')=\[\];return [^;]*?,)\k<e>\.formatList\(\k<i>,\{type:"unit",style:"short"\}\)'), '${head}${i}.join(" \u00B7 ")')
+            @('othersKind:', ('(?<head>function ' + $id + '\((?<e>' + $id + '),\{subagents:' + $id + ',others:' + $id + ',othersKind:' + $id + '\}\)\{var (?<i>' + $id + ')=\[\];return [^;]*?,)\k<e>\.formatList\(\k<i>,\{type:"unit",style:"short"\}\)'), '${head}${i}.join(" \u00B7 ")'),
+            @('.status==="completed")).map(', ('(?<head>\.filter\((?<e>' + $id + ')=>\k<e>\.taskType==="local_agent"&&)\(\k<e>\.status==="running"\|\|\k<e>\.status==="completed"\)(?<tail>\)\.map\(\k<e>=>\[\k<e>\.taskId,\k<e>\]\))'), '${head}${e}.status==="running"${tail}')
         )
     }
     if ($ExtraPatches -contains "agent-resume") {
