@@ -25,7 +25,7 @@ param(
     # 需要显式授权，避免在没人确认的情况下静默改动系统保护目录的 ACL。
     [switch]$AllowTakeOwnership,
 
-    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "subagent-model", "plain-toast", "band-keep", "task-split")]
+    [ValidateSet("ssh-resume", "ssh-takeover", "quiet-notices", "nickname", "resident-clawd", "subagent-model", "plain-toast", "band-keep", "task-split", "agent-resume")]
     [string[]]$ExtraPatches = @(),
 
     # 3P 模式没有账号时，界面用 Windows 登录名称呼用户；设了它就改用这个名字（只影响界面显示）。
@@ -3191,6 +3191,9 @@ function Add-FrontendPatches {
             @('othersKind:', ('(?<head>function ' + $id + '\((?<e>' + $id + '),\{subagents:' + $id + ',others:' + $id + ',othersKind:' + $id + '\}\)\{var (?<i>' + $id + ')=\[\];return [^;]*?,)\k<e>\.formatList\(\k<i>,\{type:"unit",style:"short"\}\)'), '${head}${i}.join(" \u00B7 ")')
         )
     }
+    if ($ExtraPatches -contains "agent-resume") {
+        Add-AgentResumePatch $scripts $Modified
+    }
     if ($ExtraPatches -contains "plain-toast") {
         # A mod's toast shows its text alone, not "<plugin>: <text>"; the text was already cleaned when its frame was read.
         Edit-Scripts $scripts $Modified "plain-toast" (,@('engine-notice:', ('\(' + $id + '\((' + $id + ')\.plugin,(' + $id + '\(\1\.text\))\)(,\{timeout:Math\.max\(\1\.timeoutMs,)'), '(${2}${3}'))
@@ -3210,6 +3213,31 @@ function Add-FrontendPatches {
             @('.kept.get(', ('(?<head>function ' + $id + '\((?<m>' + $id + '),' + $id + ',(?<p>' + $id + ')\)\{for\(let (?<k>' + $id + ') of \k<m>\.keys\(\)\)\k<k>\.startsWith\(\k<p>\)&&)(?=\(\k<m>\.delete\(\k<k>\),)'), '${head}!${k}.includes("\0AbovePrompt\0")&&')
         )
     }
+}
+
+function Add-AgentResumePatch {
+    param(
+        $Scripts,
+        $Modified
+    )
+
+    # A subagent that SendMessage resumes counts as running again from its tool result. Live, the engine's task_started
+    # for the resumed run marks it so, but that event is not in the transcript: rebuilt from the transcript (the app
+    # reopened, a session re-adopted), the task stayed as its last notice left it, so the activity line above the prompt
+    # counted one subagent fewer than the sidebar, which reads the engine's own task list. The task is reset as that
+    # task_started would reset it, and marked as seen since the last CLI start, so a restart that ends it still settles it.
+    $id = '[A-Za-z_$][\w$]*'
+    $reset = Find-ScriptMatch $Scripts $Modified '.closedBy.get(' ([regex]('function (' + $id + ')\((' + $id + '),(' + $id + '),' + $id + '\)\{\2\.closedBy\.get\(\3\.taskId\)!=="event"&&'))
+    $seen = Find-ScriptMatch $Scripts $Modified '.lastSeenEpoch.set(' ([regex]('function (' + $id + ')\((' + $id + '),(' + $id + ')\)\{\2\.lastSeenEpoch\.set\(\3,\2\.initEpoch\)'))
+    if ($reset.Count -ne 1 -or $seen.Count -ne 1 -or $reset[0].Path -ne $seen[0].Path) {
+        Write-Warning "agent-resume：任务重置函数或纪元函数命中 $($reset.Count)/$($seen.Count) 次，已跳过。"
+        return
+    }
+    $startRun = $reset[0].Match.Groups[1].Value
+    $markSeen = $seen[0].Match.Groups[1].Value
+    $pattern = '(?<head>if\((?<t>' + $id + ')\.type==="assistant"\)\{let ' + $id + '=(?<at>' + $id + ')\(\k<t>\);[\s\S]{0,1500}?,(?<s>' + $id + ')=' + $id + '\(' + $id + '\)&&' + $id + '\?' + $id + ':void 0,(?<c>' + $id + ')=\k<s>&&' + $id + '\(\k<t>\),(?<l>' + $id + ')=\k<c>&&(?<e>' + $id + ')\.byId\.get\(\k<c>\.agentId\);\k<l>&&\(\k<l>\.runEnd=\k<c>\.runEnd,)(?<i>' + $id + ')=!0\)'
+    $replacement = '${head}!${s}.inlineHandback&&${s}.resumedAgentId===${c}.agentId&&${l}.status!=="running"&&(' + $startRun + '(${e},${l},${at}(${t})),' + $markSeen + '(${e},${c}.agentId)),${i}=!0)'
+    Edit-Scripts $Scripts $Modified "agent-resume" (,@('.runEnd=', $pattern, $replacement))
 }
 
 function Add-NicknamePatch {
