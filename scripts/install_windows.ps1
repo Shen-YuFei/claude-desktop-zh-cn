@@ -3192,6 +3192,7 @@ function Add-FrontendPatches {
             @('othersKind:', ('(?<head>function ' + $id + '\((?<e>' + $id + '),\{subagents:' + $id + ',others:' + $id + ',othersKind:' + $id + '\}\)\{var (?<i>' + $id + ')=\[\];return [^;]*?,)\k<e>\.formatList\(\k<i>,\{type:"unit",style:"short"\}\)'), '${head}${i}.join(" \u00B7 ")'),
             @('.status==="completed")).map(', ('(?<head>\.filter\((?<e>' + $id + ')=>\k<e>\.taskType==="local_agent"&&)\(\k<e>\.status==="running"\|\|\k<e>\.status==="completed"\)(?<tail>\)\.map\(\k<e>=>\[\k<e>\.taskId,\k<e>\]\))'), '${head}${e}.status==="running"${tail}')
         )
+        Add-AgentCountPatch $scripts $Modified
     }
     if ($ExtraPatches -contains "agent-resume") {
         Add-AgentResumePatch $scripts $Modified
@@ -3243,6 +3244,44 @@ function Add-AgentResumePatch {
     $pattern = '(?<head>if\((?<t>' + $id + ')\.type==="assistant"\)\{let ' + $id + '=(?<at>' + $id + ')\(\k<t>\);[\s\S]{0,1500}?,(?<s>' + $id + ')=' + $id + '\(' + $id + '\)&&' + $id + '\?' + $id + ':void 0,(?<c>' + $id + ')=\k<s>&&' + $id + '\(\k<t>\),(?<l>' + $id + ')=\k<c>&&(?<e>' + $id + ')\.byId\.get\(\k<c>\.agentId\);\k<l>&&\(\k<l>\.runEnd=\k<c>\.runEnd,)(?<i>' + $id + ')=!0\)'
     $replacement = '${head}!${s}.inlineHandback&&${s}.resumedAgentId===${c}.agentId&&${l}.status!=="running"&&(${e}.closedBy.delete(${c}.agentId),' + $startRun + '(${e},${l},${at}(${t})),' + $markSeen + '(${e},${c}.agentId)),${i}=!0)'
     Edit-Scripts $Scripts $Modified "agent-resume" (,@('.runEnd=', $pattern, $replacement))
+}
+
+function Add-AgentCountPatch {
+    param(
+        $Scripts,
+        $Modified
+    )
+
+    # In a session on this computer or an SSH host, the activity line counts the subagents working as the sidebar does:
+    # the local_agent tasks of the engine's own task list, which the session's row in the session list carries as
+    # backgroundTasks, aside chats' left out, none while the session is archived, waits on its SSH link or has no
+    # background work. The line folded its count from the messages it received, so a message it missed (an engine
+    # started as the app started) left a stopped subagent counted, and a rebuild from the transcript missed one a mod had
+    # resumed. The total moves by the same difference; a remote session, or one not in the list, keeps the folded count.
+    # The session's meta record has no task list, so the line's component imports the session list's own store hook.
+    $id = '[A-Za-z_$][\w$]*'
+    $sidebar = Find-ScriptMatch $Scripts $Modified '"aside_chat-"' ([regex]('function ' + $id + '\(\{backgroundTasks:(' + $id + ')\}\)\{return \1\?\.filter\(\1=>\1\.taskType==="local_agent"&&!' + $id + '\(\1\.taskId\)\)'))
+    $store = Find-ScriptMatch $Scripts $Modified '(()=>({sessions:[],isInitialized:!1,' ([regex]('var (' + $id + ')=' + $id + '\(\)\(\(\)=>\(\{sessions:\[\],isInitialized:!1,[^;]{0,200}\}\)\),[\s\S]{0,400}?,(' + $id + ')=' + $id + '\(\1,' + $id + '\)'))
+    $linePattern = '(?<head>function ' + $id + '\((?<e>' + $id + ')\)\{var \$=' + $id + '\(\d+\),\{sessionRef:(?<t>' + $id + '),children:' + $id + '\}=\k<e>,[\s\S]{0,800}?,(?<h>' + $id + ')=' + $id + '\(\$,\d+,(?<m>' + $id + '),(?<i>' + $id + ')\)\?' + $id + '\(\$,\d+,\k<m>,\k<i>,' + $id + '\(\k<i>,\k<m>\)\):\$\[\d+\],' + $id + '=' + $id + ')\(\k<h>\)'
+    $line = Find-ScriptMatch $Scripts $Modified ',children:' ([regex]$linePattern)
+    if ($sidebar.Count -ne 1 -or $store.Count -ne 1 -or $line.Count -ne 1) {
+        Write-Warning "task-split（子智能体计数）：侧边栏计数、会话列表或状态行命中 $($sidebar.Count)/$($store.Count)/$($line.Count) 次，已跳过。"
+        return
+    }
+    $hook = $store[0].Match.Groups[2].Value
+    $exports = [regex]::Matches($store[0].Text, 'export\{([^}]*)\}')
+    $exported = @(if ($exports.Count) { $exports[$exports.Count - 1].Groups[1].Value.Split(',') | ForEach-Object {
+        $local, $alias = $_ -split ' as '
+        if ($local -ceq $hook) { if ($alias) { $alias } else { $local } }
+    } })
+    if ($exported.Count -ne 1) {
+        Write-Warning "task-split（子智能体计数）：会话列表的订阅函数导出 $($exported.Count) 次，已跳过。"
+        return
+    }
+    $module = './' + ($store[0].Path -split '/')[-1]
+    $helpers = 'import{' + $exported[0] + ' as claudeZhSessionList}from"' + $module + '";function claudeZhSidebarAgents(e){return e===void 0?void 0:e.isArchived||e.sshLinkWait||e.hasBackgroundWork===!1?0:e.backgroundTasks?.filter(t=>t.taskType==="local_agent"&&!String(t.taskId).startsWith("aside_chat-")).length??0}function claudeZhAgentCounts(h,n){return n===void 0||n===h.subagents?h:{...h,subagents:n,total:Math.max(0,h.total+n-h.subagents)}}'
+    $replacement = $helpers + '${head}(claudeZhAgentCounts(${h},claudeZhSessionList(s=>${t}?.type==="local"?claudeZhSidebarAgents(s.sessions.find(e=>e.sessionId===${t}.id)):void 0)))'
+    Edit-Scripts $Scripts $Modified "task-split（子智能体计数）" (,@(',children:', $linePattern, $replacement))
 }
 
 function Add-NicknamePatch {
